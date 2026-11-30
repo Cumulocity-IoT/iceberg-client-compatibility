@@ -1,7 +1,7 @@
 {
   "client": "trino",
   "version": "484",
-  "build": "Trino 484 (trino-server-core with the trino-iceberg plugin), trino Python client 0.340.0, Java 25.0.5",
+  "build": "Trino 484 (trino-server-core with the trino-iceberg plugin), trino Python client 0.340.0, Java 25.0.5.1",
   "checks": {
     "catalog-login": {
       "status": "warn",
@@ -94,5 +94,5 @@
       "note": "With the case-insensitive-names switch: The table has no snapshot before the fixture was posted, or no append after it."
     }
   },
-  "date": "2026-11-23"
+  "date": "2026-11-30"
 }

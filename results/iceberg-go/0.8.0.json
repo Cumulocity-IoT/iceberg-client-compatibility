@@ -1,0 +1,70 @@
+{
+  "build": "iceberg-go 0.8.0, arrow-go 18.9.0, gocloud.dev 0.47.0, Go 1.27.3",
+  "checks": {
+    "catalog-login": {
+      "data": {
+        "namespaces": 15
+      },
+      "status": "ok"
+    },
+    "cdc-tables": {
+      "data": {
+        "after": 51840,
+        "before": 51840,
+        "device": 34560,
+        "not_device": 69120,
+        "total": 103680
+      },
+      "status": "ok"
+    },
+    "decimal": {
+      "status": "ok"
+    },
+    "identifiers": {
+      "status": "ok"
+    },
+    "incremental-read": {
+      "data": {
+        "added_records": "1",
+        "rows": 1,
+        "to": 8678458943446983753
+      },
+      "status": "ok"
+    },
+    "large-values": {
+      "data": {
+        "bytes": 32768,
+        "chars": 16384
+      },
+      "status": "ok"
+    },
+    "latest-tables": {
+      "data": {
+        "ids": 5002,
+        "rows": 5002
+      },
+      "status": "ok"
+    },
+    "nesting": {
+      "status": "ok"
+    },
+    "s3": {
+      "data": {
+        "rows": 5
+      },
+      "status": "ok"
+    },
+    "schema-evolution": {
+      "status": "ok"
+    },
+    "timestamps": {
+      "data": {
+        "stampMillis": "2026-11-02T15:41:12.345+05:30"
+      },
+      "status": "ok"
+    }
+  },
+  "client": "iceberg-go",
+  "version": "0.8.0",
+  "date": "2026-11-30"
+}

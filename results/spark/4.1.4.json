@@ -1,7 +1,7 @@
 {
   "client": "spark",
   "version": "4.1.4",
-  "build": "pyspark 4.1.4, iceberg-spark-runtime-4.1_2.13 1.12.0, iceberg-aws-bundle 1.12.0, Java 21.0.13",
+  "build": "pyspark 4.1.4, iceberg-spark-runtime-4.1_2.13 1.12.0, iceberg-aws-bundle 1.12.0, Java 21.0.13.1",
   "checks": {
     "catalog-login": {
       "status": "ok",
@@ -69,5 +69,5 @@
       "note": "The fixture table has no snapshot before fixture.posted or no append after it."
     }
   },
-  "date": "2026-11-23"
+  "date": "2026-11-30"
 }

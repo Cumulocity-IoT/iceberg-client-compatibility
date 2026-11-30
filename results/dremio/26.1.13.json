@@ -89,7 +89,7 @@
     "schema-evolution": {
       "status": "ok",
       "data": {
-        "run": "run-20261123T063354Z",
+        "run": "run-20261130T063331Z",
         "baseline": null
       }
     },
@@ -99,5 +99,5 @@
       "source": "docs.dremio.com/current/reference/sql/commands/SELECT-statements"
     }
   },
-  "date": "2026-11-23"
+  "date": "2026-11-30"
 }
