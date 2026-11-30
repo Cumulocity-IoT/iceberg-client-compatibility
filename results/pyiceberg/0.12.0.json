@@ -50,8 +50,12 @@
       "status": "ok"
     },
     "incremental-read": {
-      "status": "inconclusive",
-      "note": "The fixture table has no snapshot before fixture.posted or no append after it."
+      "status": "ok",
+      "data": {
+        "from": "4375859011642198391",
+        "to": "4214105905739016631",
+        "rows": 1
+      }
     }
   },
   "date": "2026-11-30"
