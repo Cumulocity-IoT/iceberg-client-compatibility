@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["polars[iceberg]==2.1.0", "polars-iceberg==0.1.0", "pyiceberg[pyarrow]==0.12.0", "pyarrow==26.0.0"]
+# dependencies = ["polars[iceberg]==2.2.0", "polars-iceberg==0.1.1", "pyiceberg[pyarrow]==0.12.0", "pyarrow==26.0.0"]
 # ///
 """Reads a few rows of the lake of a Cumulocity tenant with Polars, through the tenant's Iceberg catalog.
 

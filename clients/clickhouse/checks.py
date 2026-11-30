@@ -223,7 +223,7 @@ def main(plan_path, out_path):
             checks[name] = failure(e)
         print(f"{name}: {checks[name]['status']}", file=sys.stderr)
     clickhouse = os.environ.get("CLICKHOUSE", "clickhouse")  # asked without the catalog, so a failed login still reports it
-    version = subprocess.run([clickhouse, "local", "--query", "SELECT version()"], capture_output=True, text=True,
+    version = subprocess.run([clickhouse, "local", "--tmp", "--query", "SELECT version()"], capture_output=True, text=True,
                              check=True).stdout.strip()
     out = {"client": "clickhouse", "version": version,
            "build": f"clickhouse local {version} (DataLakeCatalog database engine), release binary for "

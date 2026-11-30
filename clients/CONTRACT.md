@@ -43,7 +43,12 @@ requires = { crates = "iceberg-datafusion", dependency = "datafusion", pin = '(?
 ```
 
 The release check then takes the newest release that a release of the crate depends on, and raises the crate's
-pin to the newest release that depends on it.
+pin to the newest release that depends on it. A package that the client takes as a version range, such as
+polars-iceberg for Polars, is declared without `{minor}`, and the release check raises its pin to its latest release:
+
+```toml
+requires = { pypi = "polars-iceberg", pin = 'polars-iceberg==([0-9][^"]*)' }
+```
 
 ## Rules
 

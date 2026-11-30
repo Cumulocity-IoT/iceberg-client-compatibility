@@ -4,3 +4,5 @@ example = "example.py"
 section = "engine"
 release = { pypi = "polars" }
 pin = { match = 'polars\[iceberg\]==([0-9][^"]*)' }
+# The polars[iceberg] extra takes polars-iceberg as a range, so its pin moves with Polars, to its latest release.
+requires = { pypi = "polars-iceberg", pin = 'polars-iceberg==([0-9][^"]*)' }

@@ -35,7 +35,9 @@ SETTINGS catalog_type = 'rest',
 def query(sql, **settings):
     """Runs one query against the lake; returns its rows as dicts and its column types by name."""
     # 64-bit integers unquoted: ClickHouse's JSON format writes counts and epoch milliseconds as strings otherwise.
-    command = [os.environ.get("CLICKHOUSE", "clickhouse"), "local", "--output_format_json_quote_64bit_integers=0",
+    # --tmp: since 26.11, clickhouse local keeps its databases in the home directory by default, so the next query
+    # would find `lake` already there, and the client secret of its definition would stay on disk.
+    command = [os.environ.get("CLICKHOUSE", "clickhouse"), "local", "--tmp", "--output_format_json_quote_64bit_integers=0",
                *(f"--{k}={v}" for k, v in settings.items())]
     run = subprocess.run(command, input=f"{connect_sql()}{sql} FORMAT JSON;", capture_output=True, text=True)
     if run.returncode:
