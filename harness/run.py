@@ -1,6 +1,8 @@
 """Runs one compatibility run: python -m harness.run [client ...].
 
-Posts the run's fixture data, waits in the check before the clients until it is in the lake, runs the clients
+Posts a primer row and waits until it is in the lake, so that the fixture table has a snapshot from just before the
+fixture (harness.seed.prime). Then posts the run's fixture data, waits in the check before the clients until it is in
+the lake, runs the clients
 (without arguments, all in clients/ except the Spark services of the section managed-spark, which run in a workflow
 of their own) against one plan, and stores each result scrubbed and dated in
 results/<client>/<version>.json. A failed check before the clients records nothing.
@@ -27,7 +29,7 @@ from pathlib import Path
 from harness.plan import plan
 from harness.redact import redact
 from harness.render import version_key
-from harness.seed import fixture_plan, seed
+from harness.seed import fixture_plan, prime, seed
 
 ROOT = Path(__file__).resolve().parent.parent
 # How good a status is: a column whose status gets worse is a regression.
@@ -103,8 +105,13 @@ def main(clients):
     work = ROOT / "target" / run_id
     work.mkdir(parents=True)
     run_plan = plan(now, run_id)
-    run_plan["fixture"] = fixture_plan(seed(run_id))
+    run_plan["primer"] = prime(run_id)
     plan_path = work / "plan.json"
+    plan_path.write_text(json.dumps(run_plan, indent=2))
+    print("== primer", flush=True)
+    if not preflight(plan_path, "--primer"):
+        sys.exit("the primer row did not reach the lake; nothing recorded")
+    run_plan["fixture"] = fixture_plan(seed(run_id))
     plan_path.write_text(json.dumps(run_plan, indent=2))
 
     print("== check before the clients", flush=True)

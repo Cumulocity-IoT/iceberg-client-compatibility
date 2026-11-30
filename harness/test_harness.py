@@ -304,9 +304,9 @@ class SecondRunTest(unittest.TestCase):
                 (root / "results" / client / "1.0.json").write_text(json.dumps(checks(cdc_tables="ok", latest_tables="ok")))
             outcome = lambda c, out: (second if out.name.endswith(".second.json") else first)[c]
             client = mock.Mock(side_effect=lambda c, p, out: outcome(c, out))
-            with mock.patch.multiple(run, ROOT=root, load_env=mock.DEFAULT, seed=mock.DEFAULT,
+            with mock.patch.multiple(run, ROOT=root, load_env=mock.DEFAULT, prime=mock.Mock(return_value={}), seed=mock.DEFAULT,
                                      fixture_plan=mock.Mock(return_value={}), plan=mock.Mock(return_value={}),
-                                     preflight=mock.Mock(side_effect=[True, *checks_after]), run_client=client), \
+                                     preflight=mock.Mock(side_effect=[True, True, *checks_after]), run_client=client), \
                     mock.patch.object(run.time, "sleep"), contextlib.redirect_stdout(io.StringIO()):
                 try:
                     run.main(list(first))

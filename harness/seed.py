@@ -1,8 +1,9 @@
 """Posts the fixture data of a run to Cumulocity, the way a device would: python -m harness.seed <run_id>.
 
 This is the only part of the tests that writes, and it writes only through the Cumulocity REST API: one fixture
-device, found by its external id and created on first use, an event carrying the edge cases, and quick inventory
-updates of the device that give latest_inventory an equality delete and a position delete within one batch.
+device, found by its external id and created on first use, a primer event, an event carrying the edge cases, and
+quick inventory updates of the device that give latest_inventory an equality delete and a position delete within one
+batch.
 Prints the JSON that describes what was posted.
 """
 
@@ -16,6 +17,7 @@ from datetime import datetime, timezone
 
 EXTERNAL_ID = ("c8y_Serial", "iceberg-client-compatibility-fixture")
 FRAGMENT = "compat_Fixture"
+TABLE = {"namespace": "cdc_event", "table": FRAGMENT}
 ESCAPED_FRAGMENT = "compat.Escaped"
 # The fixture again under a name without capitals, for the lowercase-tables workaround of catalogs that leave out
 # tables with mixed-case names. It differs from FRAGMENT in more than case, so that clients that fold names to
@@ -40,7 +42,7 @@ def fixture_plan(seeded):
     run_id = seeded["run_id"]
     return {
         **seeded,
-        "table": {"namespace": "cdc_event", "table": FRAGMENT},
+        "table": TABLE,
         "escaped": {"namespace": "cdc_event", "table": "compat_x002EEscaped"},
         "trash": {"namespace": "cdc_rejected", "table": "trash"},
         "lowercase": {"namespace": "cdc_event", "table": LOWERCASE_FRAGMENT, "baseline_run": LOWERCASE_BASELINE_RUN},
@@ -132,6 +134,24 @@ def fixture_event(device, run_id, now, with_added_later=True):
     for name, literal in DECIMALS.items():
         text = text.replace(f'"__{name}__"', literal)
     return text.encode()
+
+
+def prime(run_id):
+    """Posts an event that gives the fixture table a row with only a runId; harness.run waits until it is in the lake
+    before it posts the fixture.
+
+    The fixture table gets commits from these runs alone, and the lake expires a snapshot once a newer one replaces
+    it and it is old. The snapshot from before the fixture, where the incremental read starts, would then be last
+    week's, which the first compaction after the fixture removes, during the run. The primer's snapshot is minutes
+    old, and the lake keeps it.
+    """
+    call = _session()
+    now = datetime.now(timezone.utc)
+    primer = f"{run_id}-primer"
+    call("POST", "/event/events", {"type": "compat_Fixture", "text": f"Iceberg client compatibility primer {run_id}",
+                                   "time": now.isoformat(timespec="milliseconds").replace("+00:00", "Z"),
+                                   "source": {"id": fixture_device(call)}, FRAGMENT: {"runId": primer}})
+    return {"run_id": primer, "table": TABLE}
 
 
 def seed(run_id, baseline=False):
