@@ -129,7 +129,7 @@ public class Checks {
       listed.add(namespace.toString());
     }
     List<String> missing = new java.util.ArrayList<>();
-    for (String key : List.of("measurement", "latest", "escaped", "view")) {
+    for (String key : List.of("measurement", "latest", "escaped")) {
       String namespace = plan.at("/" + key + "/namespace").asText();
       if (!listed.contains(namespace)) {
         missing.add(namespace);

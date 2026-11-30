@@ -9,7 +9,6 @@
 import json
 import math
 import os
-import re
 import sys
 from datetime import datetime
 from decimal import Decimal
@@ -74,7 +73,7 @@ def main(plan_path, out_path):
 
     def catalog_login():
         listed = {r[0] for r in rows("SHOW DATABASES IN lake")}
-        wanted = {plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")}
+        wanted = {plan[k]["namespace"] for k in ("measurement", "latest", "escaped")}
         missing = sorted(wanted - listed)
         if missing:
             return {"status": "fail", "note": f"Namespaces missing from the listing: {', '.join(missing)}."}
@@ -241,24 +240,6 @@ def main(plan_path, out_path):
             return {"status": "fail", "data": d, "note": f"Expected only the run's row, got {len(got)} rows with runId {sorted(set(map(str, got)))[:3]}."}
         return {"status": "ok", "data": d}
 
-    def views():
-        v = plan["view"]
-        sql = "SELECT count(*) FROM {} WHERE " + f"{device} AND {in_window}"
-        try:
-            d = {"view": count(sql.format(name(v["namespace"], v["view"])))}
-        except Exception as e:  # FlinkCatalog#toCatalogView rejects views it would resolve differently than written
-            refusal = re.search(r"UnsupportedOperationException: (Cannot read view .*?)$", str(e), re.M)
-            if not refusal:
-                raise
-            # fail, not na: Flink reads Iceberg views; it refuses this one for how it is written.
-            return {"status": "fail", "note": f"Iceberg's Flink catalog refuses the view: {scrub(refusal.group(1))}."}
-        d["table"] = count(sql.format(measurement))
-        if d["view"] != d["table"]:
-            return {"status": "fail", "data": d, "note": f"The view returns {d['view']} rows, its base table {d['table']}."}
-        if d["table"] == 0:
-            return {"status": "inconclusive", "data": d, "note": "The base table has no rows for the device in the window."}
-        return {"status": "ok", "data": d}
-
     checks = {}
     for check_id, check in [
         ("catalog-login", catalog_login),
@@ -266,7 +247,6 @@ def main(plan_path, out_path):
         ("cdc-tables", cdc_tables),
         ("latest-tables", latest_tables),
         ("identifiers", identifiers),
-        ("views", views),
         ("decimal", decimal),
         ("nesting", nesting),
         ("large-values", large_values),

@@ -41,7 +41,7 @@ async fn main() -> Res<()> {
 
     // catalog-login
     let wanted: Vec<String> =
-        ["/measurement/namespace", "/latest/namespace", "/escaped/namespace", "/view/namespace"].map(s).into();
+        ["/measurement/namespace", "/latest/namespace", "/escaped/namespace"].map(s).into();
     checks.insert(
         "catalog-login",
         match catalog.list_namespaces(None).await {

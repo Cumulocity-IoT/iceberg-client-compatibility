@@ -19,7 +19,6 @@ from example import query  # noqa: E402
 from harness.redact import redact  # noqa: E402
 
 DOCS = "clickhouse.com/docs/engines/table-engines/integrations/iceberg"
-REST_CATALOG = "src/Databases/DataLake/RestCatalog.cpp"
 
 
 class Fail(Exception):
@@ -55,7 +54,7 @@ def exact(value):
 def catalog_login(plan):
     rows, _ = query("SHOW TABLES FROM lake")
     listed = {r["name"].split(".", 1)[0] for r in rows}
-    # ClickHouse lists tables, not namespaces, so a namespace that holds only views cannot appear.
+    # ClickHouse lists tables, not namespaces.
     missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
     if missing:
         return {"status": "fail", "note": f"SHOW TABLES FROM lake lists no table of {', '.join(missing)}."}
@@ -203,31 +202,13 @@ def schema_evolution(plan):
     return {"status": "ok"}
 
 
-def views(plan):
-    m, v, w = plan["measurement"], plan["view"], plan["window"]
-    where = f"WHERE source = '{m['source']}' AND time >= {ts(w['from'])} AND time < {ts(w['to'])}"
-    try:
-        view = query(f"SELECT count() AS n FROM {table(v, 'view')} {where}")[0][0]["n"]
-    except RuntimeError as e:
-        if "UNKNOWN_TABLE" not in str(e):
-            raise
-        return {"status": "na", "source": REST_CATALOG, "note": f"ClickHouse's Iceberg REST catalog loads only tables, never views ({REST_CATALOG}), "
-                                        "so the view is an unknown table (UNKNOWN_TABLE)."}
-    d = {"view": view, "table": query(f"SELECT count() AS n FROM {table(m)} {where}")[0][0]["n"]}
-    if d["view"] != d["table"]:
-        return {"status": "fail", "data": d, "note": f"The view returns {d['view']} rows, its base table {d['table']}."}
-    if d["table"] == 0:
-        return {"status": "inconclusive", "data": d, "note": "The base table has no rows for the device in the window."}
-    return {"status": "ok", "data": d}
-
-
 def incremental_read(plan):
     return {"status": "na", "source": DOCS, "note": f"ClickHouse reads an Iceberg table at one snapshot (iceberg_snapshot_id, "
                                     f"iceberg_timestamp_ms) and has no incremental read between snapshots ({DOCS})."}
 
 
 CHECKS = {"catalog-login": catalog_login, "s3": s3, "cdc-tables": cdc_tables, "latest-tables": latest_tables,
-          "identifiers": identifiers, "views": views, "decimal": decimal, "timestamps": timestamps,
+          "identifiers": identifiers, "decimal": decimal, "timestamps": timestamps,
           "nesting": nesting, "large-values": large_values, "schema-evolution": schema_evolution,
           "incremental-read": incremental_read}
 

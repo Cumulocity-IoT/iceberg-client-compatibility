@@ -30,7 +30,7 @@ def ts(iso):
 
 def catalog_login(catalog, plan):
     listed = {".".join(ns) for ns in catalog.list_namespaces()}
-    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")} - listed)
+    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
     if missing:
         return {"status": "fail", "note": f"list_namespaces does not list {', '.join(missing)}."}
     return {"status": "ok"}

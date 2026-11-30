@@ -38,10 +38,6 @@
         "columns": 5
       }
     },
-    "views": {
-      "status": "fail",
-      "note": "DuckDB runs only an Iceberg view's 'duckdb' SQL representation and these views carry DremioSQL, spark, trino and starrocks (Binder Error: Cannot query Iceberg view '\"c8y_Temperature\"': no SQL representation with dialect 'duckdb')."
-    },
     "decimal": {
       "status": "ok"
     },

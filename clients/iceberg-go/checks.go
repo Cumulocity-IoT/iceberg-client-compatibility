@@ -28,10 +28,9 @@ import (
 type ref struct{ Namespace, Table, Column, Source string }
 
 type plan struct {
-	Window                    struct{ From, Boundary, To string }
-	Measurement, Latest, View ref
-	Escaped                   ref
-	Fixture                   struct {
+	Window                       struct{ From, Boundary, To string }
+	Measurement, Latest, Escaped ref
+	Fixture                      struct {
 		RunID         string `json:"run_id"`
 		Event, Posted string
 		Table, Trash  ref
@@ -338,7 +337,7 @@ func catalogLogin(ctx context.Context, cat *rest.Catalog, p *plan) (result, erro
 	for _, ns := range namespaces {
 		listed = append(listed, strings.Join(ns, "."))
 	}
-	for _, r := range []ref{p.Measurement, p.Latest, p.Escaped, p.View} {
+	for _, r := range []ref{p.Measurement, p.Latest, p.Escaped} {
 		if !slices.Contains(listed, r.Namespace) && !slices.Contains(missing, r.Namespace) {
 			missing = append(missing, r.Namespace)
 		}

@@ -73,7 +73,7 @@ def main(plan_path, out_path):
 
     def catalog_login(cat):
         listed = {r[0] for r in query(f"SHOW DATABASES FROM `{cat}`")[1]}
-        missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")} - listed)
+        missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
         if missing:
             return {"status": "fail", "note": f"SHOW DATABASES does not list {', '.join(missing)}."}
         return {"status": "ok", "data": {"namespaces": len(listed)}}
@@ -204,17 +204,6 @@ def main(plan_path, out_path):
                     f"got {run[0]!r} and {baseline[0]!r}."}
         return {"status": "ok"}
 
-    def views(cat):
-        v = plan["view"]
-        sql = "SELECT count(*) FROM {} x WHERE " + f"{device} AND {in_window}"
-        d = {"view": count(sql.format(f"`{cat}`.`{v['namespace']}`.`{v['view']}`")),
-             "table": count(sql.format(f"`{cat}`.`{m['namespace']}`.`{m['table']}`"))}
-        if d["view"] != d["table"]:
-            return {"status": "fail", "data": d, "note": f"The view returns {d['view']} rows, its base table {d['table']}."}
-        if d["table"] == 0:
-            return {"status": "inconclusive", "data": d, "note": "The base table has no rows for the device in the window."}
-        return {"status": "ok", "data": d}
-
     def attempt(check):
         try:
             plain = check("lake")
@@ -237,7 +226,7 @@ def main(plan_path, out_path):
     checks = {}
     for check_id, check in [
         ("catalog-login", catalog_login), ("s3", s3), ("cdc-tables", cdc_tables), ("latest-tables", latest_tables),
-        ("identifiers", identifiers), ("views", views), ("decimal", decimal), ("timestamps", timestamps),
+        ("identifiers", identifiers), ("decimal", decimal), ("timestamps", timestamps),
         ("nesting", nesting), ("large-values", large_values), ("schema-evolution", schema_evolution),
     ]:
         checks[check_id] = login_failed or attempt(check)

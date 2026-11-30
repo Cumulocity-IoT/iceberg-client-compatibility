@@ -30,9 +30,6 @@ SWITCH = "lowercase-tables"
 GLUE = "aws-glue-federation"  # the footnote in footnotes.toml that Athena and Redshift share
 CASING = ("AWS Glue catalog federation leaves out the tables whose names mix lowercase and uppercase letters, "
           "as its connection property CATALOG_CASING_FILTER takes LOWERCASE_ONLY or UPPERCASE_ONLY")
-VIEWS = ('AWS Glue catalog federation discovers "Iceberg tables in external catalogs" '
-         "(docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html) and none of the catalog's views, "
-         "not even those with lowercase names such as view_alarm.alarm")
 INCREMENTAL = ("Athena SQL reads an Iceberg table at one snapshot (FOR VERSION AS OF, FOR TIMESTAMP AS OF) and has no "
                "clause or table function for the rows appended between two snapshots "
                "(docs.aws.amazon.com/athena/latest/ug/querying-iceberg-time-travel-and-version-travel-queries.html).")
@@ -134,23 +131,6 @@ def latest_tables(plan):
         return {"status": "inconclusive", "data": data, "note": "The latest table returned no rows."}
     if rows != ids:
         return {"status": "fail", "data": data, "note": f"{rows} rows for {ids} distinct ids, so deleted rows are returned."}
-    return {"status": "ok", "data": data}
-
-
-def views(plan):
-    v, m = plan["view"], plan["measurement"]
-    where = f"""WHERE x."source" = '{m["source"]}' AND {in_window(plan, 'x')}"""
-    try:
-        view = count(f"SELECT count(*) FROM {name(v, 'view')} x {where}")
-    except RuntimeError as error:
-        if "TABLE_NOT_FOUND" in str(error):
-            return {"status": "na", "footnote": GLUE, "note": f"{VIEWS}; the query fails with {message(error)}"}
-        raise
-    data = {"view": view, "table": count(f"SELECT count(*) FROM {name(m)} x {where}")}
-    if data["view"] != data["table"]:
-        return {"status": "fail", "data": data, "note": f"The view returns {data['view']} rows, its base table {data['table']}."}
-    if data["table"] == 0:
-        return {"status": "inconclusive", "data": data, "note": "The base table has no rows for the device in the window."}
     return {"status": "ok", "data": data}
 
 
@@ -285,7 +265,7 @@ def attempt(check, plan, switchable):
 # the exact names, so it has none.
 SWITCHABLE = {"s3", "cdc-tables", "decimal", "timestamps", "nesting", "large-values", "schema-evolution"}
 CHECKS = {"catalog-login": catalog_login, "s3": s3, "cdc-tables": cdc_tables, "latest-tables": latest_tables,
-          "identifiers": identifiers, "views": views, "decimal": decimal, "timestamps": timestamps,
+          "identifiers": identifiers, "decimal": decimal, "timestamps": timestamps,
           "nesting": nesting, "large-values": large_values, "schema-evolution": schema_evolution,
           "incremental-read": incremental_read}
 

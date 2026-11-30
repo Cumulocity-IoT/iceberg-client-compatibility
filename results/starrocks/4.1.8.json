@@ -40,13 +40,6 @@
         "columns": 5
       }
     },
-    "views": {
-      "status": "ok",
-      "data": {
-        "view": 34560,
-        "table": 34560
-      }
-    },
     "decimal": {
       "status": "ok"
     },

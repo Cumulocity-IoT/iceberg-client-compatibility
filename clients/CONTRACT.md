@@ -119,14 +119,10 @@ clients.
 
 | Column id | Check | `ok` when |
 |---|---|---|
-| `catalog-login` | OAuth2 client credentials with the explicit token endpoint and scope; list namespaces (a client that can list only tables lists the tables of the plan's table namespaces) | the plan's namespaces are listed (for a table-listing client: those that hold tables) |
+| `catalog-login` | OAuth2 client credentials with the explicit token endpoint and scope; list namespaces (a client that can list only tables lists tables) | the plan's namespaces are listed |
 | `s3` | Read rows of the measurement table, with vended credentials only | at least one row comes back |
 | `cdc-tables` | On the measurement table: `total`, `device` (`source = S`), `not_device` (`NOT (source = S)`), `before` (`time < boundary`), `after` (`time >= boundary`) | `device + not_device = total`, `before + after = total`, and `device`, `before`, `after` are all above 0 |
 | `latest-tables` | On the latest table: `rows` = count of rows, `ids` = count of distinct `id` | `rows = ids` and both above 0 |
-| `views` | On the view and on its base table (the measurement table): count rows with `source = S` in the window | both counts are equal and above 0 |
-
-The `views` check is for engines, products, and Spark services only. A client library has no SQL engine to run a
-view, and loading the view metadata says nothing a reader needs, so a library does not report it.
 
 ## Checks on the fixture data
 
@@ -159,7 +155,7 @@ Status values:
   `README.md`. `warn` when it passes only with a workaround.
 * `fail`, with one factual sentence in `note`.
 * `na`: the client does not support the feature, documented upstream or stated by an explicit error of the client.
-  The `note` cites the source. In a column with an `unsupported` text in `columns.toml` (Incremental read, Views),
+  The `note` cites the source. In a column with an `unsupported` text in `columns.toml` (Incremental read),
   the ➖ cells share one footnote that lists each client with its `source`: that citation in short, such as
   `duckdb/duckdb-iceberg#1355` or a documentation URL without `https://`.
 * `inconclusive`: a precondition was checked and does not hold, for example a table with no snapshot. Zero rows

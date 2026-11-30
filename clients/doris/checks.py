@@ -16,7 +16,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]  # example.py, and harness.redact from the repository root
 
-import pymysql  # noqa: E402
 from pymysql.constants import FIELD_TYPE  # noqa: E402
 
 from example import connect  # noqa: E402
@@ -67,7 +66,7 @@ def main(plan_path, out_path):
 
     def catalog_login():
         listed = {r["Database"] for r in query("SHOW DATABASES FROM c8y")[0]}
-        missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")} - listed)
+        missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
         if missing:
             return {"status": "fail", "note": f"SHOW DATABASES does not list {', '.join(missing)}."}
         return {"status": "ok", "data": {"namespaces": len(listed)}}
@@ -213,28 +212,10 @@ def main(plan_path, out_path):
                     f"ignores it, returning all {total} rows of the table."}
         return {"status": "fail", "data": d, "note": f"Expected the one row with runId {fx['run_id']}, got {len(run_ids)} rows with runIds {run_ids[:5]}."}
 
-    def views():
-        v = plan["view"]
-        sql = "SELECT COUNT(*) AS n FROM {} WHERE " + f"{device} AND {in_window}"
-        try:
-            view = count(sql.format(name(v["namespace"], v["view"])))
-        except pymysql.MySQLError as e:
-            if "Cannot get engine-name for view" not in str(e):
-                raise
-            return {"status": "fail", "note": f"Doris {version} raises \"Cannot get engine-name for view\" because the view "
-                    "versions record no engine-name, which the Iceberg view spec makes optional; apache/doris#69829 "
-                    "(merged to master on 2026-11-02) loads such views."}
-        d = {"view": view, "table": count(sql.format(measurement))}
-        if d["view"] != d["table"]:
-            return {"status": "fail", "data": d, "note": f"The view returns {d['view']} rows, its base table {d['table']}."}
-        if d["table"] == 0:
-            return {"status": "inconclusive", "data": d, "note": "The base table has no rows for the device in the window."}
-        return {"status": "ok", "data": d}
-
     checks = {}
     for check_id, check in [
         ("catalog-login", catalog_login), ("s3", s3), ("cdc-tables", cdc_tables), ("latest-tables", latest_tables),
-        ("identifiers", identifiers), ("views", views), ("decimal", decimal), ("schema-evolution", schema_evolution),
+        ("identifiers", identifiers), ("decimal", decimal), ("schema-evolution", schema_evolution),
         ("nesting", nesting), ("large-values", large_values), ("incremental-read", incremental_read),
         ("timestamps", timestamps),  # last: it sets the session time zone
     ]:

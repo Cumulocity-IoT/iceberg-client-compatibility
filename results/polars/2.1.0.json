@@ -30,11 +30,6 @@
     "identifiers": {
       "status": "ok"
     },
-    "views": {
-      "status": "na",
-      "source": "docs.pola.rs/api/python/stable/reference/api/polars.scan_iceberg.html",
-      "note": "Polars reads Iceberg tables only: scan_iceberg and SQLContext.register_catalog load a name with load_table, which raises NoSuchTableError for the view (docs.pola.rs/api/python/stable/reference/api/polars.scan_iceberg.html)."
-    },
     "decimal": {
       "status": "ok"
     },
