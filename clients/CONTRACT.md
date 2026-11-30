@@ -131,8 +131,9 @@ clients.
 
 ## Checks on the fixture data
 
-The harness posts a fixture event for every run and waits until it is in the lake before any client runs. The
-plan's `fixture` section names its tables and `run_id`, and `fixture.expect` holds every expected value. All
+The harness posts a fixture event for every run and waits until it is in the lake before any client runs. Before
+the fixture, it commits a primer row to the same table (`runId` `<run_id>-primer`), so that the last snapshot before
+`fixture.posted` is minutes old and the lake does not expire it during the run. The plan's `fixture` section names its tables and `run_id`, and `fixture.expect` holds every expected value. All
 checks below read the run's row: the row of `fixture.table` with `runId = fixture.run_id`. These tables only
 get appends, so no client needs delete support for them.
 

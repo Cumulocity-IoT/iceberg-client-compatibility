@@ -2,9 +2,10 @@
 # requires-python = ">=3.11"
 # dependencies = ["pyiceberg[pyarrow]==0.12.0", "pyarrow==26.0.0"]
 # ///
-"""The check before the clients: preflight.py <plan.json> [--after].
+"""The check before the clients: preflight.py <plan.json> [--primer | --after].
 
-Waits until the run's fixture data is in the lake and the latest table holds the equality delete for the
+With --primer it waits until the run's primer row is in the fixture table. Otherwise it waits until the run's
+fixture data is in the lake and the latest table holds the equality delete for the
 fixture device, next to position deletes. With --after it only checks that those delete files are still
 there, because a compaction during the run would have removed them. Exits non-zero naming the cause.
 """
@@ -52,13 +53,30 @@ def fixture_visible(catalog, plan):
     return any(s.timestamp_ms > posted_ms for s in latest.snapshots())
 
 
-def main(plan_path, after=False):
+def primer_visible(catalog, plan):
+    p = plan["primer"]
+    return catalog.load_table((p["table"]["namespace"], p["table"]["table"])).scan(
+        row_filter=EqualTo("runId", p["run_id"]), selected_fields=("runId",)).to_arrow().num_rows > 0
+
+
+def wait(visible, what):
+    deadline = time.monotonic() + WAIT_SECONDS
+    while not visible():
+        if time.monotonic() > deadline:
+            fail(f"{what} after {WAIT_SECONDS // 60} minutes")
+        time.sleep(30)
+
+
+def main(plan_path, primer=False, after=False):
     plan = json.loads(open(plan_path).read())
     try:
         catalog = connect()
         catalog.list_namespaces()
     except Exception as error:
         fail(f"catalog login failed: {error}")
+    if primer:
+        wait(lambda: primer_visible(catalog, plan), f"the primer row {plan['primer']['run_id']} is not in the lake")
+        return
     if after:
         if not deletes_in_place(catalog, plan):
             fail("the latest table's delete files for the fixture device are gone; a compaction ran during the run")
@@ -68,13 +86,10 @@ def main(plan_path, after=False):
         catalog.load_table((m["namespace"], m["table"])).scan(limit=1).to_arrow()
     except Exception as error:
         fail(f"no storage access with vended credentials: {error}")
-    deadline = time.monotonic() + WAIT_SECONDS
-    while not (fixture_visible(catalog, plan) and deletes_in_place(catalog, plan)):
-        if time.monotonic() > deadline:
-            fail(f"the fixture data of run {plan['fixture']['run_id']} is not in the lake after "
-                 f"{WAIT_SECONDS // 60} minutes, or the latest table lacks its delete files")
-        time.sleep(30)
+    wait(lambda: fixture_visible(catalog, plan) and deletes_in_place(catalog, plan),
+         f"the fixture data of run {plan['fixture']['run_id']} is not in the lake, or the latest table lacks its "
+         "delete files,")
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], after="--after" in sys.argv)
+    main(sys.argv[1], primer="--primer" in sys.argv, after="--after" in sys.argv)
