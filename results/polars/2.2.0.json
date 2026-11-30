@@ -1,0 +1,62 @@
+{
+  "client": "polars",
+  "version": "2.2.0",
+  "build": "polars 2.2.0, polars-iceberg 0.1.1, pyiceberg 0.12.0, pyarrow 26.0.0; scan_iceberg with its default reader: Polars' native Parquet reader, scans planned by the polars-iceberg plugin, PyIceberg's reader only where native falls back",
+  "checks": {
+    "catalog-login": {
+      "status": "ok"
+    },
+    "s3": {
+      "status": "ok",
+      "data": {
+        "rows": 5
+      }
+    },
+    "cdc-tables": {
+      "status": "ok",
+      "data": {
+        "total": 103680,
+        "device": 34560,
+        "not_device": 69120,
+        "before": 51840,
+        "after": 51840
+      }
+    },
+    "latest-tables": {
+      "status": "na",
+      "footnote": "pyiceberg-equality-deletes",
+      "note": "The polars-iceberg planner rejects equality delete files and PyIceberg's reader, the fallback, raises 'PyIceberg does not yet support equality deletes' (apache/iceberg-python#1210)."
+    },
+    "identifiers": {
+      "status": "ok"
+    },
+    "decimal": {
+      "status": "ok"
+    },
+    "timestamps": {
+      "status": "ok"
+    },
+    "nesting": {
+      "status": "ok"
+    },
+    "large-values": {
+      "status": "ok",
+      "data": {
+        "chars": 16384,
+        "bytes": 32768
+      }
+    },
+    "schema-evolution": {
+      "status": "ok"
+    },
+    "incremental-read": {
+      "status": "ok",
+      "data": {
+        "from": "2856044804657873598",
+        "to": "2407955993667132659",
+        "rows": 1
+      }
+    }
+  },
+  "date": "2026-11-30"
+}
