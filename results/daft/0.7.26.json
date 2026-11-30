@@ -35,14 +35,6 @@
     "identifiers": {
       "status": "ok"
     },
-    "views": {
-      "status": "na",
-      "data": {
-        "base": 34560
-      },
-      "source": "docs.daft.ai/en/stable/connectors/custom-catalogs",
-      "note": "Daft's catalogs resolve only tables and namespaces, and its Iceberg catalog loads names with PyIceberg's load_table, so the view is not found (docs.daft.ai/en/stable/connectors/custom-catalogs): InvalidSQLException: Table not found: lake.view_measurement.c8y_Temperature"
-    },
     "decimal": {
       "status": "ok"
     },

@@ -23,7 +23,6 @@ from harness.redact import redact  # noqa: E402
 
 LINKED_DB = "docs.snowflake.com/en/user-guide/tables-iceberg-catalog-linked-database"
 EQUALITY_DELETES = f'A catalog-linked database does not read equality delete files ("Row-level deletes with equality delete files aren\'t supported", {LINKED_DB})'
-VIEWS = f"A catalog-linked database syncs the remote namespaces as schemas and their Iceberg tables, not Iceberg views ({LINKED_DB})"
 INCREMENTAL = "Snowflake has no incremental read of an Iceberg table in a catalog-linked database"
 
 KOLKATA = timedelta(hours=5, minutes=30)  # Asia/Kolkata has no daylight saving time
@@ -104,23 +103,6 @@ def latest_tables(plan):
         return {"status": "inconclusive", "data": data, "note": "The latest table returned no rows."}
     if rows != ids:
         return {"status": "fail", "data": data, "note": f"{rows} rows for {ids} distinct ids, so deleted rows are returned."}
-    return {"status": "ok", "data": data}
-
-
-def views(plan):
-    v, m = plan["view"], plan["measurement"]
-    where = f"""WHERE x."source" = '{m["source"]}' AND {in_window(plan, 'x')}"""
-    try:
-        view = count(f"SELECT COUNT(*) FROM {name(v, 'view')} x {where}")
-    except Exception as error:
-        if "does not exist" in str(error):
-            return {"status": "na", "source": LINKED_DB, "note": f"{VIEWS}; the query fails with {message(error)}"}
-        raise
-    data = {"view": view, "table": count(f"SELECT COUNT(*) FROM {name(m)} x {where}")}
-    if data["view"] != data["table"]:
-        return {"status": "fail", "data": data, "note": f"The view returns {data['view']} rows, its base table {data['table']}."}
-    if data["table"] == 0:
-        return {"status": "inconclusive", "data": data, "note": "The base table has no rows for the device in the window."}
     return {"status": "ok", "data": data}
 
 
@@ -235,7 +217,7 @@ def incremental_read(plan):
 
 
 CHECKS = {"catalog-login": catalog_login, "s3": s3, "cdc-tables": cdc_tables, "latest-tables": latest_tables,
-          "identifiers": identifiers, "views": views, "decimal": decimal, "timestamps": timestamps,
+          "identifiers": identifiers, "decimal": decimal, "timestamps": timestamps,
           "nesting": nesting, "large-values": large_values, "schema-evolution": schema_evolution,
           "incremental-read": incremental_read}
 

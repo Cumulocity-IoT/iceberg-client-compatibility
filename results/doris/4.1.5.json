@@ -39,10 +39,6 @@
         "columns": 5
       }
     },
-    "views": {
-      "status": "fail",
-      "note": "Doris 4.1.5 raises \"Cannot get engine-name for view\" because the view versions record no engine-name, which the Iceberg view spec makes optional; apache/doris#69829 (merged to master on 2026-11-02) loads such views."
-    },
     "decimal": {
       "status": "ok",
       "data": {

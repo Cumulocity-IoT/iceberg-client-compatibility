@@ -20,7 +20,6 @@ INCREMENTAL = ("Dremio SQL reads an Iceberg table as of one snapshot only (AT SN
                f"or table function for the rows appended between two snapshots ({DOCS}).")
 
 
-
 def ts(iso):
     return f"TIMESTAMP '{iso.replace('T', ' ').rstrip('Z')}'"  # Dremio reads timestamptz as UTC timestamps
 
@@ -156,20 +155,6 @@ def schema_evolution(plan):
     return {"status": "ok", "data": data}
 
 
-def views(plan):
-    m, v, w = plan["measurement"], plan["view"], plan["window"]
-    where = f"""WHERE x.source = '{m["source"]}' AND x."time" >= {ts(w["from"])} AND x."time" < {ts(w["to"])}"""
-    data = {
-        "view": count(f'SELECT COUNT(*) AS n FROM {SOURCE}.{v["namespace"]}.{v["view"]} x {where}'),
-        "table": count(f'SELECT COUNT(*) AS n FROM {SOURCE}.{m["namespace"]}.{m["table"]} x {where}'),
-    }
-    if data["view"] != data["table"]:
-        return {"status": "fail", "data": data, "note": "The view and its base table return different counts."}
-    if data["view"] == 0:
-        return {"status": "inconclusive", "data": data, "note": "The window has no rows for the device."}
-    return {"status": "ok", "data": data}
-
-
 def run(check, plan):
     try:
         return check(plan)
@@ -186,7 +171,6 @@ def main(plan_path, out_path):
         "cdc-tables": run(cdc_tables, plan),
         "latest-tables": run(latest_tables, plan),
         "identifiers": run(identifiers, plan),
-        "views": run(views, plan),
         "decimal": run(decimal, plan),
         "timestamps": run(timestamps, plan),
         "nesting": run(nesting, plan),

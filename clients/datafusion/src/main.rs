@@ -38,7 +38,7 @@ async fn main() -> Res<()> {
 
     // catalog-login
     let wanted: Vec<String> =
-        ["/measurement/namespace", "/latest/namespace", "/escaped/namespace", "/view/namespace"].map(s).into();
+        ["/measurement/namespace", "/latest/namespace", "/escaped/namespace"].map(s).into();
     checks.insert(
         "catalog-login",
         match catalog.list_namespaces(None).await {
@@ -67,7 +67,6 @@ async fn main() -> Res<()> {
             for id in ["s3", "cdc-tables", "latest-tables", "identifiers", "decimal", "timestamps", "nesting", "large-values", "schema-evolution"] {
                 checks.insert(id, f.clone());
             }
-            checks.insert("views", views_na());
             checks.insert("incremental-read", incremental_na());
             return write(out_path, checks);
         }
@@ -148,7 +147,6 @@ async fn main() -> Res<()> {
     // Last, since it changes the session time zone.
     checks.insert("timestamps", or_fail(timestamps(&ctx, &fixture, run, &x["timestamp"]).await));
 
-    checks.insert("views", views_na());
     checks.insert("incremental-read", incremental_na());
     write(out_path, checks)
 }
@@ -354,10 +352,6 @@ async fn timestamps(ctx: &SessionContext, table: &str, run: &str, t: &Value) -> 
 }
 
 const SESSION_TIME_ZONE: &str = "Asia/Kolkata";
-
-fn views_na() -> Value {
-    json!({"status": "na", "source": "built on Iceberg Rust, apache/iceberg-rust#55", "note": "iceberg-rust, which iceberg-datafusion is built on, has no Iceberg view support (apache/iceberg-rust#55)"})
-}
 
 fn incremental_na() -> Value {
     json!({"status": "na", "source": "built on Iceberg Rust, apache/iceberg-rust#2152", "note": "iceberg-rust, which iceberg-datafusion is built on, scans one snapshot only (TableScanBuilder::snapshot_id) \

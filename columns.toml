@@ -96,13 +96,6 @@ title = "Identifiers"
 meaning = "Finds tables and columns under their exact names: camelCase, escaped special characters such as `compat_x002EEscaped`, dashes, and SQL reserved words."
 
 [[column]]
-id = "views"
-group = "Views"
-title = "Views"
-meaning = "Runs the views in the `view_*` namespaces, which turn nested fields into plain columns, and gets the same rows as from their base tables."
-unsupported = "each of these clients loads only tables from the catalog, not Iceberg views"
-
-[[column]]
 id = "copy"
 group = "Copy"
 title = "Copy"

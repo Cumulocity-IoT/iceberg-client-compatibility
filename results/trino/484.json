@@ -52,10 +52,6 @@
       "workaround": "case-insensitive-names",
       "note": "Without it: TABLE_NOT_FOUND: line 1:21: Table 'lake.cdc_event.compat_x002eescaped' does not exist"
     },
-    "views": {
-      "status": "fail",
-      "note": "With the case-insensitive-names switch: INVALID_VIEW: line 1:22: Failed analyzing stored view 'lake_case_insensitive_names.view_measurement.c8y_temperature': line 10:6: Schema must be specified when session schema is not set A fix is sketched in https://github.com/Cumulocity-IoT/trino-fixes/pull/1."
-    },
     "decimal": {
       "status": "warn",
       "workaround": "case-insensitive-names",

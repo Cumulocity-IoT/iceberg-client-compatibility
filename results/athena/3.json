@@ -43,11 +43,6 @@
       "footnote": "aws-glue-federation",
       "note": "AWS Glue catalog federation leaves out the tables whose names mix lowercase and uppercase letters, as its connection property CATALOG_CASING_FILTER takes LOWERCASE_ONLY or UPPERCASE_ONLY: TABLE_NOT_FOUND: line 1:23: Table 't2027824580.cdc_event.compat_x002eescaped' does not exist"
     },
-    "views": {
-      "status": "na",
-      "footnote": "aws-glue-federation",
-      "note": "AWS Glue catalog federation discovers \"Iceberg tables in external catalogs\" (docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html) and none of the catalog's views, not even those with lowercase names such as view_alarm.alarm; the query fails with TABLE_NOT_FOUND: line 1:22: Table 't2027824580.view_measurement.c8y_temperature' does not exist"
-    },
     "decimal": {
       "status": "warn",
       "data": {

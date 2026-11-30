@@ -12,4 +12,4 @@ text = "PyIceberg raises on equality delete files and cannot read the table (apa
 
 [[footnote]]
 id = "aws-glue-federation"
-text = "AWS Glue catalog federation, through which both read the catalog, leaves out the tables whose names mix lowercase and uppercase letters, as its connection property CATALOG_CASING_FILTER takes LOWERCASE_ONLY or UPPERCASE_ONLY, and federates no views (docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html). The checks marked ⚠️ read the same data from tables whose names have no capitals, with the `lowercase-tables` workaround. [`aws/`](aws) describes the federation."
+text = "AWS Glue catalog federation, through which both read the catalog, leaves out the tables whose names mix lowercase and uppercase letters, as its connection property CATALOG_CASING_FILTER takes LOWERCASE_ONLY or UPPERCASE_ONLY (docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html). The checks marked ⚠️ read the same data from tables whose names have no capitals, with the `lowercase-tables` workaround. [`aws/`](aws) describes the federation."

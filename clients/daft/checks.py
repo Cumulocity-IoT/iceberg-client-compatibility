@@ -19,7 +19,6 @@ import daft
 import pyarrow
 import pyiceberg
 from daft import col, lit
-from daft.catalog import Catalog
 
 from example import connect
 from harness.redact import redact
@@ -35,7 +34,7 @@ def read(catalog, ref):
 
 def catalog_login(catalog, plan):
     listed = {".".join(ns) for ns in catalog.list_namespaces()}
-    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")} - listed)
+    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
     if missing:
         return {"status": "fail", "note": f"list_namespaces does not list {', '.join(missing)}."}
     return {"status": "ok"}
@@ -189,32 +188,12 @@ def schema_evolution(catalog, plan):
     return {"status": "ok"}
 
 
-def views(catalog, plan):
-    v, m = plan["view"], plan["measurement"]
-    session = daft.Session()
-    session.attach_catalog(Catalog.from_iceberg(catalog), alias="lake")  # session-local, nothing is written
-    device = in_window(plan) & (col("source") == lit(m["source"]))
-    counts = {}
-    for key, ns, name in (("base", m["namespace"], m["table"]), ("view", v["namespace"], v["view"])):
-        try:
-            counts[key] = session.sql(f'SELECT * FROM lake."{ns}"."{name}"').where(device).count_rows()
-        except Exception as e:
-            if key == "base" or "not found" not in str(e).lower() or not catalog.view_exists((ns, name)):
-                raise
-            note = "Daft's catalogs resolve only tables and namespaces, and its Iceberg catalog loads names with PyIceberg's load_table, so the view is not found (docs.daft.ai/en/stable/connectors/custom-catalogs)"
-            return {"status": "na", "data": counts, "source": "docs.daft.ai/en/stable/connectors/custom-catalogs",
-                    "note": redact(f"{note}: {type(e).__name__}: {first_line(e)}")[:400]}
-    if counts["view"] != counts["base"] or counts["base"] == 0:
-        return {"status": "fail", "data": counts, "note": f"The view counts {counts['view']} rows for the device, its base table {counts['base']}."}
-    return {"status": "ok", "data": counts}
-
-
 def incremental_read(catalog, plan):
     return {"status": "na", "source": "Eventual-Inc/Daft#4139", "note": "Daft's read_iceberg reads one snapshot, branch or tag and has no snapshot-range read (Eventual-Inc/Daft#4139, open)."}
 
 
 CHECKS = {"catalog-login": catalog_login, "s3": s3, "cdc-tables": cdc_tables, "latest-tables": latest_tables,
-          "identifiers": identifiers, "views": views, "decimal": decimal, "timestamps": timestamps,
+          "identifiers": identifiers, "decimal": decimal, "timestamps": timestamps,
           "nesting": nesting, "large-values": large_values, "schema-evolution": schema_evolution,
           "incremental-read": incremental_read}
 

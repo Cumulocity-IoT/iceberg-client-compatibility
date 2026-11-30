@@ -24,7 +24,7 @@ CONNECTION_ARN=arn:aws:glue:$AWS_REGION:$ACCOUNT:connection/$CONNECTION
 REDSHIFT=compat
 REDSHIFT_ROLE_NAME=compat-redshift-federation
 REDSHIFT_ROLE_ARN=arn:aws:iam::$ACCOUNT:role/$REDSHIFT_ROLE_NAME
-NAMESPACES="cdc_alarm cdc_event cdc_inventory cdc_measurement cdc_rejected latest_inventory view_measurement"
+NAMESPACES="cdc_alarm cdc_event cdc_inventory cdc_measurement cdc_rejected latest_inventory"
 LINK_PREFIX=compat_
 # The identity of the GitHub workflow, through OpenID Connect, and the environment whose runs may take it. The
 # repository uses GitHub's immutable subject claims: its tokens name the owner and the repository with their IDs.

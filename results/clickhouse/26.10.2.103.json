@@ -38,10 +38,6 @@
         "columns": 5
       }
     },
-    "views": {
-      "status": "na",
-      "note": "ClickHouse's Iceberg REST catalog loads only tables, never views (src/Databases/DataLake/RestCatalog.cpp), so the view is an unknown table (UNKNOWN_TABLE)."
-    },
     "decimal": {
       "status": "ok"
     },

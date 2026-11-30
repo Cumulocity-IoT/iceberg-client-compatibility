@@ -15,7 +15,7 @@ from harness.summary import changes
 COLUMNS = [
     {"id": "catalog-login", "title": "Login", "meaning": "Logs in."},
     {"id": "latest-tables", "title": "Latest tables", "meaning": "Reads the latest tables."},
-    {"id": "views", "title": "Views", "meaning": "Runs the views."},
+    {"id": "incremental-read", "title": "Incremental read", "meaning": "Reads appended rows."},
 ]
 CLIENTS = {
     "pyiceberg": {"name": "PyIceberg", "section": "library", "example": "example.py"},
@@ -49,7 +49,7 @@ class RenderTest(unittest.TestCase):
         ])
         lines = table.splitlines()
         self.assertLess(lines.index("### Client libraries"), lines.index("### Engines"))
-        self.assertNotIn("Views", table)  # no result carries the column, so neither the table nor the meanings
+        self.assertNotIn("Incremental read", table)  # no result carries the column, so neither the table nor the meanings
         self.assertIn("| Latest tables | Reads the latest tables. |", lines)
         self.assertIn(f"| PyIceberg | {PY} | 0.12.0 | 2026-11-09 | ✅ | ❌[^1] |", lines)
         self.assertIn("| PyIceberg |  | 0.11.1 | 2026-11-02, not re-tested | ✅ |  |", lines)  # the example is for the latest
@@ -60,25 +60,25 @@ class RenderTest(unittest.TestCase):
     def test_each_section_shows_the_columns_its_results_carry(self):
         table = render(COLUMNS, CLIENTS, [
             result("pyiceberg", "0.12.0", "2026-11-09", **{"catalog-login": {"status": "ok"}}),
-            result("datafusion", "53.1.0", "2026-11-09", **{"catalog-login": {"status": "ok"}, "views": {"status": "ok"}}),
+            result("datafusion", "53.1.0", "2026-11-09", **{"catalog-login": {"status": "ok"}, "incremental-read": {"status": "ok"}}),
         ])
         lines = table.splitlines()
         self.assertIn("| Client | Example | Version | Tested | Login |", lines[:lines.index("### Engines")])
-        self.assertIn("| Client | Example | Version | Tested | Login | Views |", lines[lines.index("### Engines"):])
-        self.assertEqual(1, lines.count("| Views | Runs the views. |"))
+        self.assertIn("| Client | Example | Version | Tested | Login | Incremental read |", lines[lines.index("### Engines"):])
+        self.assertEqual(1, lines.count("| Incremental read | Reads appended rows. |"))
 
     def test_cells_with_the_same_workaround_share_a_footnote(self):
         checks = {"catalog-login": {"status": "warn", "workaround": "tls", "note": "first"},
                   "latest-tables": {"status": "warn", "workaround": "tls", "note": "second"},
-                  "views": {"status": "warn", "workaround": "s3-region"}}
+                  "incremental-read": {"status": "warn", "workaround": "s3-region"}}
         table = render(COLUMNS, CLIENTS, [{"client": "pyiceberg", "version": "1.0", "date": "2026-11-02", "checks": checks}])
         self.assertIn("| ⚠️[^1] | ⚠️[^1] | ⚠️[^2] |", table)
         self.assertIn("[^1]: PyIceberg 1.0, Login, Latest tables: needs the `tls` workaround: first", table)
-        self.assertIn("[^2]: PyIceberg 1.0, Views: needs the `s3-region` workaround", table)
+        self.assertIn("[^2]: PyIceberg 1.0, Incremental read: needs the `s3-region` workaround", table)
 
     def test_cells_with_the_same_note_share_a_footnote(self):
         checks = {"catalog-login": {"status": "fail", "note": "one cause"}, "latest-tables": {"status": "na", "note": "one cause"},
-                  "views": {"status": "na", "note": "other"}}
+                  "incremental-read": {"status": "na", "note": "other"}}
         table = render(COLUMNS, CLIENTS, [{"client": "pyiceberg", "version": "1.0", "date": "2026-11-02", "checks": checks}])
         self.assertIn("| ❌[^1] | ➖[^1] | ➖[^2] |", table)
         self.assertIn("[^1]: PyIceberg 1.0, Login, Latest tables: one cause", table)
@@ -95,32 +95,32 @@ class RenderTest(unittest.TestCase):
         shared = {"status": "na", "footnote": "pyiceberg-deletes", "note": "the client's own words"}
         table = render(COLUMNS, clients, [
             result("pyiceberg", "0.12.0", "2026-11-09", **{"latest-tables": shared}),
-            result("daft", "0.7.26", "2026-11-09", **{"latest-tables": shared, "views": {"status": "na", "note": "no views"}}),
-            result("daft", "0.7.25", "2026-11-02", **{"latest-tables": shared, "views": {"status": "fail", "note": "no views"}}),
+            result("daft", "0.7.26", "2026-11-09", **{"latest-tables": shared, "incremental-read": {"status": "na", "note": "one snapshot"}}),
+            result("daft", "0.7.25", "2026-11-02", **{"latest-tables": shared, "incremental-read": {"status": "fail", "note": "one snapshot"}}),
         ], {"pyiceberg-deletes": "PyIceberg raises on equality deletes."})
         self.assertIn("| ➖[^1] |", table)
         self.assertIn("| ➖[^1] | ➖[^2] |", table)
         self.assertIn("| ➖[^1] | ❌[^2] |", table)
         self.assertIn("[^1]: PyIceberg 0.12.0 and Daft 0.7.26 and 0.7.25: PyIceberg raises on equality deletes.", table)
-        self.assertIn("[^2]: Daft 0.7.26, 0.7.25, Views: no views", table)
+        self.assertIn("[^2]: Daft 0.7.26, 0.7.25, Incremental read: one snapshot", table)
         self.assertNotIn("own words", table)
 
     def test_the_unsupported_cells_of_a_column_share_a_footnote_with_each_source(self):
-        columns = [*COLUMNS[:2], {**COLUMNS[2], "unsupported": "each of these clients loads only tables"}]
+        columns = [*COLUMNS[:2], {**COLUMNS[2], "unsupported": "each of these clients reads one snapshot"}]
         clients = {**CLIENTS, "daft": {"name": "Daft", "section": "engine", "example": "example.py"}}
         table = render(columns, clients, [
-            result("datafusion", "54.1.0", "2026-11-09", views={"status": "na", "note": "long", "source": "issue#55"}),
-            result("daft", "0.7.26", "2026-11-09", views={"status": "na", "note": "longer"}),
+            result("datafusion", "54.1.0", "2026-11-09", **{"incremental-read": {"status": "na", "note": "long", "source": "issue#55"}}),
+            result("daft", "0.7.26", "2026-11-09", **{"incremental-read": {"status": "na", "note": "longer"}}),
             result("pyiceberg", "0.12.0", "2026-11-09", **{"latest-tables": {"status": "na", "note": "own words"}}),
         ])
         self.assertEqual(2, table.count("| ➖[^2] |"))
         self.assertIn("[^1]: PyIceberg 0.12.0, Latest tables: own words", table)  # a column without the text keeps notes
-        self.assertIn("[^2]: Views: each of these clients loads only tables: Apache DataFusion 54.1.0 (issue#55); Daft 0.7.26.", table)
+        self.assertIn("[^2]: Incremental read: each of these clients reads one snapshot: Apache DataFusion 54.1.0 (issue#55); Daft 0.7.26.", table)
 
     def test_an_older_version_with_the_same_statuses_is_left_out(self):
         table = render(COLUMNS, CLIENTS, [
-            result("datafusion", "53.1.0", "2026-11-02", views={"status": "na", "note": "worded once"}),
-            result("datafusion", "54.1.0", "2026-11-09", views={"status": "na", "note": "worded again", "source": "issue#55"}),
+            result("datafusion", "53.1.0", "2026-11-02", **{"incremental-read": {"status": "na", "note": "worded once"}}),
+            result("datafusion", "54.1.0", "2026-11-09", **{"incremental-read": {"status": "na", "note": "worded again", "source": "issue#55"}}),
         ])
         self.assertNotIn("53.1.0", table)
 
@@ -163,7 +163,7 @@ class RenderTest(unittest.TestCase):
 
     def test_unknown_status_is_rejected(self):
         with self.assertRaises(ValueError):
-            render(COLUMNS, CLIENTS, [result("pyiceberg", "0.12.0", "2026-11-09", views={"status": "maybe"})])
+            render(COLUMNS, CLIENTS, [result("pyiceberg", "0.12.0", "2026-11-09", **{"latest-tables": {"status": "maybe"}})])
 
     def test_unknown_section_is_rejected_even_without_results(self):
         clients = {**CLIENTS, "typo": {"name": "Typo", "section": "products"}}
@@ -257,9 +257,9 @@ class ReleasesTest(unittest.TestCase):
 
 class SummaryTest(unittest.TestCase):
     def test_changes_lists_only_differing_cells(self):
-        before = {"s3": {"status": "ok"}, "views": {"status": "na"}, "decimal": {"status": "ok"}}
-        after = {"s3": {"status": "ok"}, "views": {"status": "fail"}, "incremental-read": {"status": "ok"}}
-        self.assertEqual([("decimal", "ok", None), ("incremental-read", None, "ok"), ("views", "na", "fail")],
+        before = {"s3": {"status": "ok"}, "nesting": {"status": "na"}, "decimal": {"status": "ok"}}
+        after = {"s3": {"status": "ok"}, "nesting": {"status": "fail"}, "incremental-read": {"status": "ok"}}
+        self.assertEqual([("decimal", "ok", None), ("incremental-read", None, "ok"), ("nesting", "na", "fail")],
                          changes(before, after))
 
 
@@ -268,26 +268,26 @@ def checks(**statuses):
 
 
 class SecondRunTest(unittest.TestCase):
-    BEFORE = checks(cdc_tables="ok", views="warn", decimal="fail", nesting="na", identifiers="inconclusive")
+    BEFORE = checks(cdc_tables="ok", large_values="warn", decimal="fail", nesting="na", identifiers="inconclusive")
 
     def test_every_worse_status_is_a_regression(self):
-        now = checks(cdc_tables="warn", views="fail", decimal="fail", nesting="fail", identifiers="na",
+        now = checks(cdc_tables="warn", large_values="fail", decimal="fail", nesting="fail", identifiers="na",
                      timestamps="fail")
         # ok to warn, warn to fail, na to fail; fail stays, inconclusive to na is no worse, timestamps is new
-        self.assertEqual({"cdc-tables", "views", "nesting"}, regressions(now, self.BEFORE))
+        self.assertEqual({"cdc-tables", "large-values", "nesting"}, regressions(now, self.BEFORE))
         self.assertEqual(set(), regressions(now, None))  # a first result has nothing to regress from
 
     def test_a_regression_that_does_not_repeat_is_not_kept(self):
-        second = checks(cdc_tables="ok", views="warn")
-        self.assertEqual(set(), unconfirmed(checks(cdc_tables="fail", views="fail"), second, self.BEFORE))
+        second = checks(cdc_tables="ok", large_values="warn")
+        self.assertEqual(set(), unconfirmed(checks(cdc_tables="fail", large_values="fail"), second, self.BEFORE))
 
     def test_a_repeated_regression_is_confirmed(self):
-        second = checks(cdc_tables="fail", views="warn")
-        self.assertEqual(set(), unconfirmed(checks(cdc_tables="fail", views="fail"), second, self.BEFORE))
+        second = checks(cdc_tables="fail", large_values="warn")
+        self.assertEqual(set(), unconfirmed(checks(cdc_tables="fail", large_values="fail"), second, self.BEFORE))
 
     def test_a_regression_worse_than_in_the_first_run_is_unconfirmed(self):
-        self.assertEqual({"views"}, unconfirmed(checks(cdc_tables="fail", views="warn"),
-                                                checks(cdc_tables="ok", views="fail"), self.BEFORE))
+        self.assertEqual({"large-values"}, unconfirmed(checks(cdc_tables="fail", large_values="warn"),
+                                                checks(cdc_tables="ok", large_values="fail"), self.BEFORE))
         self.assertEqual({"cdc-tables"}, unconfirmed(checks(cdc_tables="warn"), checks(cdc_tables="fail"), self.BEFORE))
 
     def test_after_a_crash_only_a_second_run_without_regressions_counts(self):

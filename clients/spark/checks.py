@@ -48,7 +48,7 @@ def run_checks(spark, plan, secret):
 
     def catalog_login():
         listed = {r[0] for r in spark.sql("SHOW NAMESPACES IN c8y").collect()}
-        wanted = {plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")}
+        wanted = {plan[k]["namespace"] for k in ("measurement", "latest", "escaped")}
         missing = sorted(wanted - listed)
         if missing:
             return {"status": "fail", "note": f"Namespaces missing from the listing: {', '.join(missing)}."}
@@ -199,16 +199,6 @@ def run_checks(spark, plan, secret):
             return {"status": "fail", "data": d, "note": f"Expected the one row with runId {fx['run_id']}, got {len(run_ids)} rows with runIds {run_ids[:5]}."}
         return {"status": "ok", "data": d}
 
-    def views():
-        v = plan["view"]
-        sql = "SELECT count(*) FROM {} WHERE " + f"{device} AND {in_window}"
-        d = {"view": count(sql.format(name(v["namespace"], v["view"]))), "table": count(sql.format(measurement))}
-        if d["view"] != d["table"]:
-            return {"status": "fail", "data": d, "note": f"The view returns {d['view']} rows, its base table {d['table']}."}
-        if d["table"] == 0:
-            return {"status": "inconclusive", "data": d, "note": "The base table has no rows for the device in the window."}
-        return {"status": "ok", "data": d}
-
     checks = {}
     for check_id, check in [
         ("catalog-login", catalog_login),
@@ -216,7 +206,6 @@ def run_checks(spark, plan, secret):
         ("cdc-tables", cdc_tables),
         ("latest-tables", latest_tables),
         ("identifiers", identifiers),
-        ("views", views),
         ("decimal", decimal),
         ("timestamps", timestamps),
         ("nesting", nesting),

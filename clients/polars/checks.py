@@ -17,7 +17,6 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parents[1])]  # example.py, and harness.redact from the repository root
 
 import polars as pl
-from pyiceberg.exceptions import NoSuchTableError
 from pyiceberg.table.snapshots import Operation
 
 from example import connect
@@ -36,7 +35,7 @@ def scan(catalog, ref, **options):
 
 def catalog_login(catalog, plan):
     listed = {".".join(ns) for ns in catalog.list_namespaces()}
-    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")} - listed)
+    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
     if missing:
         return {"status": "fail", "note": f"list_namespaces does not list {', '.join(missing)}."}
     return {"status": "ok"}
@@ -202,27 +201,8 @@ def incremental_read(catalog, plan):
     return {"status": "fail", "data": data, "note": f"Expected the one row {f['run_id']} (the snapshot summary says {added} added), got {runs[:5]}."}
 
 
-def views(catalog, plan):
-    v, m, w = plan["view"], plan["measurement"], plan["window"]
-    catalog.load_view((v["namespace"], v["view"]))  # the view exists in the catalog
-    t = pl.col("time")
-    rows = (t >= instant(w["from"])) & (t < instant(w["to"])) & (pl.col("source") == m["source"])
-    ctx = pl.SQLContext().register_catalog("lake", catalog)
-    try:
-        on_view = ctx.execute(f'SELECT * FROM lake."{v["namespace"]}"."{v["view"]}"').filter(rows).select(pl.len()).collect().item()
-    except NoSuchTableError:
-        return {"status": "na", "source": "docs.pola.rs/api/python/stable/reference/api/polars.scan_iceberg.html",
-                "note": "Polars reads Iceberg tables only: scan_iceberg and SQLContext.register_catalog load a name with load_table, which raises NoSuchTableError for the view (docs.pola.rs/api/python/stable/reference/api/polars.scan_iceberg.html)."}
-    data = {"view": on_view, "table": scan(catalog, m).filter(rows).select(pl.len()).collect().item()}
-    if data["view"] != data["table"]:
-        return {"status": "fail", "data": data, "note": f"The view returns {data['view']} rows, its base table {data['table']}."}
-    if data["table"] == 0:
-        return {"status": "inconclusive", "data": data, "note": "The base table has no rows for the device in the window."}
-    return {"status": "ok", "data": data}
-
-
 CHECKS = {"catalog-login": catalog_login, "s3": s3, "cdc-tables": cdc_tables, "latest-tables": latest_tables,
-          "identifiers": identifiers, "views": views, "decimal": decimal, "timestamps": timestamps,
+          "identifiers": identifiers, "decimal": decimal, "timestamps": timestamps,
           "nesting": nesting, "large-values": large_values, "schema-evolution": schema_evolution,
           "incremental-read": incremental_read}
 

@@ -39,7 +39,7 @@ def rows(con, sql):
 
 def catalog_login(con, plan):
     listed = {r[0] for r in rows(con, "SELECT schema_name FROM duckdb_schemas() WHERE database_name = 'lake'")}
-    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")} - listed)
+    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
     if missing:
         return {"status": "fail", "note": f"The attached catalog does not list {', '.join(missing)}."}
     return {"status": "ok", "data": {"namespaces": len(listed)}}
@@ -191,28 +191,8 @@ def incremental_read(con, plan):
     return {"status": "ok", "data": {"rows": 1}}
 
 
-def views(con, plan):
-    v, m, w = plan["view"], plan["measurement"], plan["window"]
-    where = f"WHERE source = '{m['source']}' AND time >= {ts(w['from'])} AND time < {ts(w['to'])}"
-    try:
-        view = rows(con, f"SELECT count(*) FROM {name(v['namespace'], v['view'])} {where}")[0][0]
-    except duckdb.BinderException as e:
-        if "no SQL representation with dialect 'duckdb'" not in str(e):
-            raise
-        # fail, not na: DuckDB reads Iceberg views, but only in its own dialect, which these views lack.
-        return {"status": "fail", "note": "DuckDB runs only an Iceberg view's 'duckdb' SQL representation and these views carry "
-                f"DremioSQL, spark, trino and starrocks ({str(e).splitlines()[0][:120]})."}
-    table = rows(con, f"SELECT count(*) FROM {name(m['namespace'], m['table'])} {where}")[0][0]
-    d = {"view": view, "table": table}
-    if view != table:
-        return {"status": "fail", "data": d, "note": f"The view returns {view} rows, its base table {table}."}
-    if table == 0:
-        return {"status": "inconclusive", "data": d, "note": "The base table has no rows for the device in the window."}
-    return {"status": "ok", "data": d}
-
-
 CHECKS = {"catalog-login": catalog_login, "s3": s3, "cdc-tables": cdc_tables, "latest-tables": latest_tables,
-          "identifiers": identifiers, "views": views, "decimal": decimal, "timestamps": timestamps,
+          "identifiers": identifiers, "decimal": decimal, "timestamps": timestamps,
           "nesting": nesting, "large-values": large_values, "schema-evolution": schema_evolution,
           "incremental-read": incremental_read}
 

@@ -56,10 +56,6 @@
         "value": "2026-11-02T10:11:12.345Z"
       },
       "status": "ok"
-    },
-    "views": {
-      "note": "iceberg-rust, which iceberg-datafusion is built on, has no Iceberg view support (apache/iceberg-rust#55)",
-      "status": "na"
     }
   },
   "client": "datafusion",

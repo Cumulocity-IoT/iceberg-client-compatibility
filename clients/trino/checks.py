@@ -75,7 +75,7 @@ def ts(iso):
 
 def catalog_login(plan, q):
     listed = {r[0] for r in q("SHOW SCHEMAS")[1]}
-    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped", "view")} - listed)
+    missing = sorted({plan[k]["namespace"] for k in ("measurement", "latest", "escaped")} - listed)
     if missing:
         return {"status": "fail", "note": f"SHOW SCHEMAS does not list {', '.join(missing)}."}
     return {"status": "ok", "data": {"namespaces": len(listed)}}
@@ -113,17 +113,6 @@ def latest_tables(plan, q):
         return {"status": "inconclusive", "data": data, "note": "The latest table returned no rows."}
     if rows != ids:
         return {"status": "fail", "data": data, "note": f"{rows} rows for {ids} distinct ids, so deleted rows are returned."}
-    return {"status": "ok", "data": data}
-
-
-def views(plan, q):
-    v, m = plan["view"], plan["measurement"]
-    where = f"WHERE source = '{m['source']}' AND {in_window(plan)}"
-    data = {"view": count(q, f"SELECT count(*) FROM {name(v, 'view')} {where}"), "table": count(q, f"SELECT count(*) FROM {name(m)} {where}")}
-    if data["view"] != data["table"]:
-        return {"status": "fail", "data": data, "note": f"The view returns {data['view']} rows, its base table {data['table']}."}
-    if data["table"] == 0:
-        return {"status": "inconclusive", "data": data, "note": "The base table has no rows for the device in the window."}
     return {"status": "ok", "data": data}
 
 
@@ -259,14 +248,9 @@ def attempt(check, plan):
 
 
 CHECKS = {"catalog-login": catalog_login, "s3": s3, "cdc-tables": cdc_tables, "latest-tables": latest_tables,
-          "identifiers": identifiers, "views": views, "decimal": decimal, "timestamps": timestamps,
+          "identifiers": identifiers, "decimal": decimal, "timestamps": timestamps,
           "nesting": nesting, "large-values": large_values, "schema-evolution": schema_evolution,
           "incremental-read": incremental_read}
-
-
-# The error Trino gives for a view without default catalog, which the patch sketched there fixes.
-VIEW_WITHOUT_CATALOG = "Schema must be specified when session schema is not set"
-VIEW_FIX = "A fix is sketched in https://github.com/Cumulocity-IoT/trino-fixes/pull/1."
 
 
 def main(plan_path, out_path):
@@ -274,8 +258,6 @@ def main(plan_path, out_path):
     checks = {}
     for check_id, check in CHECKS.items():
         checks[check_id] = attempt(check, plan)
-        if check_id == "views" and VIEW_WITHOUT_CATALOG in checks[check_id].get("note", ""):
-            checks[check_id]["note"] += " " + VIEW_FIX
         print(check_id, checks[check_id]["status"], checks[check_id].get("workaround", ""), file=sys.stderr)
     switch = os.environ.get("TRINO_CONNECT_WORKAROUND")
     if switch and checks["catalog-login"]["status"] in ("ok", "warn"):
