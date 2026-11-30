@@ -39,7 +39,6 @@ jobs:
       C8Y_TENANT: ${{ vars.C8Y_TENANT }}
       C8Y_USER: ${{ vars.C8Y_USER }}
       C8Y_PASSWORD: ${{ secrets.C8Y_PASSWORD }}
-      DREMIO_URL: ${{ vars.DREMIO_URL }}
       DREMIO_PROJECT_ID: ${{ vars.DREMIO_PROJECT_ID }}
       DREMIO_CLIENT_ID: ${{ vars.DREMIO_CLIENT_ID }}
       DREMIO_CLIENT_SECRET: ${{ secrets.DREMIO_CLIENT_SECRET }}
