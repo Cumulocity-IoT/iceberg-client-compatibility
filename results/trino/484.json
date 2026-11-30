@@ -86,8 +86,14 @@
       "note": "Without it: TABLE_NOT_FOUND: line 1:28: Table 'lake.cdc_event.compat_fixture' does not exist"
     },
     "incremental-read": {
-      "status": "inconclusive",
-      "note": "With the case-insensitive-names switch: The table has no snapshot before the fixture was posted, or no append after it."
+      "status": "warn",
+      "data": {
+        "start_snapshot": 2787160616398731259,
+        "end_snapshot": 5896788561339657403,
+        "rows": 1
+      },
+      "workaround": "case-insensitive-names",
+      "note": "Without it: TABLE_NOT_FOUND: line 1:50: Table 'lake.cdc_event.\"compat_fixture$snapshots\"' does not exist"
     }
   },
   "date": "2026-11-30"
