@@ -1,7 +1,7 @@
 {
   "client": "dremio",
-  "version": "26.1.13",
-  "build": "Dremio Enterprise 26.1.13-202610301853150621-0f943ce9, REST API",
+  "version": "27.0.0",
+  "build": "Dremio Cloud 27.0.0-cloud-202611200138170887-b175808e, REST API",
   "checks": {
     "catalog-login": {
       "status": "ok"
@@ -89,14 +89,14 @@
     "schema-evolution": {
       "status": "ok",
       "data": {
-        "run": "run-20261130T063331Z",
+        "run": "run-20261130T170815Z",
         "baseline": null
       }
     },
     "incremental-read": {
       "status": "na",
-      "note": "Dremio SQL reads an Iceberg table as of one snapshot only (AT SNAPSHOT, AT <timestamp>) and has no clause or table function for the rows appended between two snapshots (docs.dremio.com/current/reference/sql/commands/SELECT-statements).",
-      "source": "docs.dremio.com/current/reference/sql/commands/SELECT-statements"
+      "note": "Dremio SQL reads an Iceberg table as of one snapshot only (AT SNAPSHOT, AT <timestamp>) and has no clause or table function for the rows appended between two snapshots (docs.dremio.com/dremio-cloud/sql/commands/SELECT).",
+      "source": "docs.dremio.com/dremio-cloud/sql/commands/SELECT"
     }
   },
   "date": "2026-11-30"

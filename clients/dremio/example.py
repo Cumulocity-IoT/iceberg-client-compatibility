@@ -1,30 +1,29 @@
 # /// script
 # requires-python = ">=3.11"
 # ///
-"""Query the Streaming Lake Ingestion lake with Dremio Enterprise's REST API and print a few rows.
+"""Query the Streaming Lake Ingestion lakehouse with Dremio Cloud's REST API and print a few rows.
 
-The lake is the Dremio source Cumulocity provisions for the tenant, named after the tenant id, so a
-table is addressed as <tenant>.<namespace>.<table>. Settings: DREMIO_URL (for example
-https://datahub.<domain>:9447), DREMIO_USER, DREMIO_PASSWORD and C8Y_TENANT.
+The lakehouse is an Iceberg REST Catalog source in a Dremio Cloud project (README.md), so a table is addressed as
+<source>.<namespace>.<table>. A service user logs in with its OAuth client credentials. Settings: DREMIO_URL
+(https://api.dremio.cloud, or https://api.eu.dremio.cloud for the EU control plane), DREMIO_PROJECT_ID,
+DREMIO_CLIENT_ID, DREMIO_CLIENT_SECRET, and DREMIO_SOURCE (default: the tenant ID in C8Y_TENANT).
 """
 
 import json
 import os
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from decimal import Decimal
 
-BASE = os.environ["DREMIO_URL"].rstrip("/")
-TENANT = os.environ["C8Y_TENANT"]
+BASE = os.environ.get("DREMIO_URL", "https://api.dremio.cloud").rstrip("/")
+PROJECT = f"/v0/projects/{os.environ['DREMIO_PROJECT_ID']}"
+SOURCE = os.environ.get("DREMIO_SOURCE") or os.environ["C8Y_TENANT"]
 _token = None
 
 
-def _request(path, body=None, auth=True):
-    headers = {"Content-Type": "application/json", "Accept": "application/json"}
-    if auth:
-        headers["Authorization"] = token()
-    request = urllib.request.Request(BASE + path, data=None if body is None else json.dumps(body).encode(), headers=headers)
+def _send(request):
     try:
         with urllib.request.urlopen(request, timeout=60) as response:
             # Dremio writes decimal(38,9) as exact JSON number literals; a float would round them.
@@ -36,21 +35,25 @@ def _request(path, body=None, auth=True):
             detail = json.loads(detail).get("errorMessage") or detail
         except (ValueError, AttributeError):
             pass
-        raise RuntimeError(f"HTTP {error.code} on {path.split('?')[0]}: {' '.join(str(detail).split())[:300]}") from None
+        path = urllib.parse.urlsplit(request.full_url).path
+        raise RuntimeError(f"HTTP {error.code} on {path}: {' '.join(str(detail).split())[:300]}") from None
 
 
 def token():
-    """The session token of a Dremio login, which the API takes as "_dremio<token>"."""
+    """An OAuth access token of the service user, valid for an hour, from the login host of DREMIO_URL's region."""
     global _token
     if _token is None:
-        login = _request("/apiv2/login", {"userName": os.environ["DREMIO_USER"], "password": os.environ["DREMIO_PASSWORD"]}, auth=False)
-        _token = "_dremio" + login["token"]
+        form = urllib.parse.urlencode({"grant_type": "client_credentials", "client_id": os.environ["DREMIO_CLIENT_ID"],
+                                       "client_secret": os.environ["DREMIO_CLIENT_SECRET"], "scope": "dremio.all"})
+        login = BASE.replace("://api.", "://login.", 1) + "/oauth/token"
+        _token = _send(urllib.request.Request(login, data=form.encode(), headers={"Accept": "application/json"}))["access_token"]
     return _token
 
 
-def info():
-    """Dremio's server information, its version among it."""
-    return _request("/api/v3/info")
+def _request(path, body=None):
+    headers = {"Content-Type": "application/json", "Accept": "application/json", "Authorization": f"Bearer {token()}"}
+    data = None if body is None else json.dumps(body).encode()
+    return _send(urllib.request.Request(BASE + PROJECT + path, data=data, headers=headers))
 
 
 def query(sql, context=None, timeout=600):
@@ -60,9 +63,9 @@ def query(sql, context=None, timeout=600):
 
 def query_typed(sql, context=None, timeout=600):
     """Like query, and also returns the result's column types by name, for example {"n": {"name": "BIGINT"}}."""
-    job = _request("/api/v3/sql", {"sql": sql, **({"context": context} if context else {})})["id"]
+    job = _request("/sql", {"sql": sql, **({"context": context} if context else {})})["id"]
     deadline = time.monotonic() + timeout
-    while (state := _request(f"/api/v3/job/{job}"))["jobState"] not in ("COMPLETED", "FAILED", "CANCELED"):
+    while (state := _request(f"/job/{job}"))["jobState"] not in ("COMPLETED", "FAILED", "CANCELED"):
         if time.monotonic() > deadline:
             raise TimeoutError(f"job {job} still {state['jobState']} after {timeout}s")
         time.sleep(1)
@@ -70,7 +73,7 @@ def query_typed(sql, context=None, timeout=600):
         raise RuntimeError(f"job {job} {state['jobState']}: {state.get('errorMessage', '')}")
     rows, types = [], {}
     while len(rows) < state.get("rowCount", 0):  # results come in pages of at most 500 rows
-        page = _request(f"/api/v3/job/{job}/results?offset={len(rows)}&limit=500")
+        page = _request(f"/job/{job}/results?offset={len(rows)}&limit=500")
         rows += page["rows"]
         types = {c["name"]: c["type"] for c in page.get("schema", [])}
     return rows, types
@@ -78,5 +81,5 @@ def query_typed(sql, context=None, timeout=600):
 
 if __name__ == "__main__":
     # "time" is a reserved word in Dremio SQL; struct fields need a table alias.
-    for row in query(f'SELECT m.source, m."time", m.T."value" AS t FROM {TENANT}.cdc_measurement.c8y_Temperature m LIMIT 5'):
+    for row in query(f'SELECT m.source, m."time", m.T."value" AS t FROM {SOURCE}.cdc_measurement.c8y_Temperature m LIMIT 5'):
         print(row)

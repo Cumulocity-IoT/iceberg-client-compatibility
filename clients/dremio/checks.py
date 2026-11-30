@@ -12,12 +12,12 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))
-from example import TENANT, info, query, query_typed  # noqa: E402
+from example import SOURCE, query, query_typed  # noqa: E402
 from harness.redact import redact  # noqa: E402
 
+DOCS = "docs.dremio.com/dremio-cloud/sql/commands/SELECT"
 INCREMENTAL = ("Dremio SQL reads an Iceberg table as of one snapshot only (AT SNAPSHOT, AT <timestamp>) and has no clause "
-               "or table function for the rows appended between two snapshots "
-               "(docs.dremio.com/current/reference/sql/commands/SELECT-statements).")
+               f"or table function for the rows appended between two snapshots ({DOCS}).")
 
 
 
@@ -31,7 +31,7 @@ def count(sql):
 
 def cdc_tables(plan):
     m, w = plan["measurement"], plan["window"]
-    base = f'SELECT COUNT(*) AS n FROM {TENANT}.{m["namespace"]}.{m["table"]} m WHERE m."time" >= {ts(w["from"])} AND m."time" < {ts(w["to"])}'
+    base = f'SELECT COUNT(*) AS n FROM {SOURCE}.{m["namespace"]}.{m["table"]} m WHERE m."time" >= {ts(w["from"])} AND m."time" < {ts(w["to"])}'
     device = f"m.source = '{m['source']}'"
     data = {
         "total": count(base),
@@ -49,7 +49,7 @@ def cdc_tables(plan):
 
 def latest_tables(plan):
     t = plan["latest"]
-    row = query(f'SELECT COUNT(*) AS "rows", COUNT(DISTINCT id) AS ids FROM {TENANT}.{t["namespace"]}.{t["table"]}')[0]
+    row = query(f'SELECT COUNT(*) AS "rows", COUNT(DISTINCT id) AS ids FROM {SOURCE}.{t["namespace"]}.{t["table"]}')[0]
     data = {"rows": row["rows"], "ids": row["ids"]}
     if data["rows"] != data["ids"]:
         return {"status": "fail", "data": data, "note": "The latest table returns more rows than distinct ids."}
@@ -61,13 +61,13 @@ def latest_tables(plan):
 def fixture_rows(plan, select, run_ids):
     t = plan["fixture"]["table"]
     ids = ", ".join(f"'{r}'" for r in run_ids)
-    return query(f'SELECT {select} FROM {TENANT}.{t["namespace"]}."{t["table"]}" f WHERE f."runId" IN ({ids})')
+    return query(f'SELECT {select} FROM {SOURCE}.{t["namespace"]}."{t["table"]}" f WHERE f."runId" IN ({ids})')
 
 
 def run_row(plan, select, typed=False):
     """The run's row of the fixture table: the row every fixture check reads; with typed, also its column types."""
     t, run_id = plan["fixture"]["table"], plan["fixture"]["run_id"]
-    rows, types = query_typed(f'SELECT {select} FROM {TENANT}.{t["namespace"]}."{t["table"]}" f WHERE f."runId" = \'{run_id}\'')
+    rows, types = query_typed(f'SELECT {select} FROM {SOURCE}.{t["namespace"]}."{t["table"]}" f WHERE f."runId" = \'{run_id}\'')
     if not rows:
         raise LookupError(f"{t['table']} returns no row with runId {run_id}")
     return (rows[0], types) if typed else rows[0]
@@ -75,7 +75,7 @@ def run_row(plan, select, typed=False):
 
 def identifiers(plan):
     e, f = plan["escaped"], plan["fixture"]
-    escaped = query(f'SELECT x."{e["column"]}" FROM {TENANT}.{e["namespace"]}."{e["table"]}" x WHERE x."{e["column"]}" = \'{f["run_id"]}\'')
+    escaped = query(f'SELECT x."{e["column"]}" FROM {SOURCE}.{e["namespace"]}."{e["table"]}" x WHERE x."{e["column"]}" = \'{f["run_id"]}\'')
     names = f["expect"]["names"]
     # Each column addressed by its exact, quoted name, the way a customer's SQL has to.
     row = run_row(plan, ", ".join(f'f."{name}" AS "{name}"' for name in names))
@@ -132,7 +132,7 @@ def large_values(plan):
     f = plan["fixture"]
     large, binned = f["expect"]["large"], f["expect"]["binned"]
     text = run_row(plan, f'f."{large["column"]}"')[large["column"]]
-    trash = query(f"SELECT t.path, t.data FROM {TENANT}.{f['trash']['namespace']}.{f['trash']['table']} t WHERE t.id = '{f['event']}'")
+    trash = query(f"SELECT t.path, t.data FROM {SOURCE}.{f['trash']['namespace']}.{f['trash']['table']} t WHERE t.id = '{f['event']}'")
     binary = [base64.b64decode(r["data"]) for r in trash if r["path"].endswith(binned["path_suffix"])]  # VARBINARY comes as base64
     data = {"chars": len(text), "bytes": len(text.encode()), "only_char": set(text) == {large["char"]},
             "binned": binary[0].decode("utf-8", "replace") if binary else None}
@@ -160,8 +160,8 @@ def views(plan):
     m, v, w = plan["measurement"], plan["view"], plan["window"]
     where = f"""WHERE x.source = '{m["source"]}' AND x."time" >= {ts(w["from"])} AND x."time" < {ts(w["to"])}"""
     data = {
-        "view": count(f'SELECT COUNT(*) AS n FROM {TENANT}.{v["namespace"]}.{v["view"]} x {where}'),
-        "table": count(f'SELECT COUNT(*) AS n FROM {TENANT}.{m["namespace"]}.{m["table"]} x {where}'),
+        "view": count(f'SELECT COUNT(*) AS n FROM {SOURCE}.{v["namespace"]}.{v["view"]} x {where}'),
+        "table": count(f'SELECT COUNT(*) AS n FROM {SOURCE}.{m["namespace"]}.{m["table"]} x {where}'),
     }
     if data["view"] != data["table"]:
         return {"status": "fail", "data": data, "note": "The view and its base table return different counts."}
@@ -192,12 +192,11 @@ def main(plan_path, out_path):
         "nesting": run(nesting, plan),
         "large-values": run(large_values, plan),
         "schema-evolution": run(schema_evolution, plan),
-        "incremental-read": {"status": "na", "note": INCREMENTAL,
-                             "source": "docs.dremio.com/current/reference/sql/commands/SELECT-statements"},
+        "incremental-read": {"status": "na", "note": INCREMENTAL, "source": DOCS},
     }
-    release = info()["version"]  # such as 26.1.12-202510150000000000-1a2b3c4d; the row shows the release part
-    version = re.match(r"[0-9]+(\.[0-9]+)*", release).group(0)
-    out = {"client": "dremio", "version": version, "build": f"Dremio Enterprise {release}, REST API", "checks": checks}
+    release = query("SELECT VERSION() AS v")[0]["v"]  # such as 26.1.12-202510150000000000-1a2b3c4d
+    version = re.match(r"[0-9]+(\.[0-9]+)*", release).group(0)  # the row shows the release part
+    out = {"client": "dremio", "version": version, "build": f"Dremio Cloud {release}, REST API", "checks": checks}
     Path(out_path).write_text(json.dumps(out, indent=2) + "\n")
     for name, result in checks.items():
         print(f"{name}: {result['status']}")

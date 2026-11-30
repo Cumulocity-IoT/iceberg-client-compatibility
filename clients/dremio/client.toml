@@ -1,4 +1,4 @@
-name = "Dremio Enterprise"
+name = "Dremio Cloud"
 url = "https://www.dremio.com"
 example = "example.py"
 section = "product"
