@@ -1,7 +1,7 @@
 {
   "client": "polars",
-  "version": "2.1.0",
-  "build": "polars 2.1.0, polars-iceberg 0.1.0, pyiceberg 0.12.0, pyarrow 26.0.0; scan_iceberg with its default reader: Polars' native Parquet reader, scans planned by the polars-iceberg plugin, PyIceberg's reader only where native falls back",
+  "version": "2.2.0",
+  "build": "polars 2.2.0, polars-iceberg 0.1.1, pyiceberg 0.12.0, pyarrow 26.0.0; scan_iceberg with its default reader: Polars' native Parquet reader, scans planned by the polars-iceberg plugin, PyIceberg's reader only where native falls back",
   "checks": {
     "catalog-login": {
       "status": "ok"
@@ -50,9 +50,13 @@
       "status": "ok"
     },
     "incremental-read": {
-      "status": "inconclusive",
-      "note": "The fixture table has no snapshot before 2026-11-23T06:33:54.446474+00:00 or no append after it."
+      "status": "ok",
+      "data": {
+        "from": "2856044804657873598",
+        "to": "2407955993667132659",
+        "rows": 1
+      }
     }
   },
-  "date": "2026-11-23"
+  "date": "2026-11-30"
 }
