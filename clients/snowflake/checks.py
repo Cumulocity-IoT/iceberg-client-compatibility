@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -100,6 +101,17 @@ def latest_tables(plan):
         raise
     data = {"rows": rows, "ids": ids}
     if rows == 0:
+        # A table linked before its first equality delete stops refreshing there, and reads as empty without an error.
+        table = f'"{os.environ["SNOWFLAKE_DATABASE"]}".{name(plan["latest"])}'
+        try:
+            status = json.loads(count(f"SELECT SYSTEM$AUTO_REFRESH_STATUS('{table}')"))
+        except Exception as error:
+            return {"status": "inconclusive", "data": data,
+                    "note": f"The latest table returned no rows, and its refresh status is not readable: {message(error)}"}
+        reason = (status.get("invalidExecutionStateReason") or "").split(". ")[0]  # the rest names the metadata file
+        if re.search(r"(?i)equality.?delete", reason):
+            return {"status": "na", "data": data, "note": f"{EQUALITY_DELETES}; the table stops refreshing at its "
+                    f"first snapshot with equality delete files and reads as empty: {status.get('executionState')}, {reason}."}
         return {"status": "inconclusive", "data": data, "note": "The latest table returned no rows."}
     if rows != ids:
         return {"status": "fail", "data": data, "note": f"{rows} rows for {ids} distinct ids, so deleted rows are returned."}
@@ -229,8 +241,23 @@ def run(check, plan):
         return {"status": "fail", "note": message(error)}
 
 
+def wait_for_refresh(plan, timeout=300):
+    """The linked tables show the run's rows only after their next refresh, which can come after the harness saw the rows in the lake."""
+    e, f = plan["escaped"], plan["fixture"]
+    probes = [f"""SELECT 1 FROM {name(f['table'])} f WHERE f."runId" = '{f['run_id']}'""",
+              f"""SELECT 1 FROM {name(e)} x WHERE x."{e['column']}" = '{f['run_id']}'""",
+              f"""SELECT 1 FROM {name(f['trash'])} t WHERE t."id" = '{f['event']}'"""]
+    deadline = time.monotonic() + timeout
+    try:
+        while not all(query(sql)[0] for sql in probes) and time.monotonic() < deadline:
+            time.sleep(10)
+    except Exception:
+        pass  # the checks report the error
+
+
 def main(plan_path, out_path):
     plan = json.loads(Path(plan_path).read_text())
+    wait_for_refresh(plan)
     checks = {check_id: run(check, plan) for check_id, check in CHECKS.items()}
     version = query("SELECT CURRENT_VERSION()")[0][0][0]
     out = {"client": "snowflake", "version": version,

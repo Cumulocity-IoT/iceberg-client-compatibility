@@ -6,7 +6,7 @@
     "catalog-login": {
       "status": "ok",
       "data": {
-        "namespaces": 7
+        "namespaces": 6
       }
     },
     "s3": {
@@ -34,8 +34,8 @@
     "latest-tables": {
       "status": "ok",
       "data": {
-        "rows": 5002,
-        "ids": 5002
+        "rows": 5005,
+        "ids": 5005
       }
     },
     "identifiers": {
@@ -95,5 +95,5 @@
       "source": "docs.aws.amazon.com/athena/latest/ug/querying-iceberg-time-travel-and-version-travel-queries.html"
     }
   },
-  "date": "2026-11-30"
+  "date": "2026-12-10"
 }

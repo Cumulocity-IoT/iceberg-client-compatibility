@@ -22,8 +22,8 @@
     "latest-tables": {
       "status": "ok",
       "data": {
-        "rows": 5002,
-        "ids": 5002
+        "rows": 5005,
+        "ids": 5005
       }
     },
     "identifiers": {
@@ -82,7 +82,7 @@
     "schema-evolution": {
       "status": "ok",
       "data": {
-        "run": "run-20261130T170815Z",
+        "run": "run-20261210T115736Z",
         "baseline": null
       }
     },
@@ -92,5 +92,5 @@
       "source": "docs.dremio.com/dremio-cloud/sql/commands/SELECT"
     }
   },
-  "date": "2026-11-30"
+  "date": "2026-12-10"
 }

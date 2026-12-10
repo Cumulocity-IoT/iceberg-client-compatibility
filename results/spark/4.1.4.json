@@ -6,7 +6,7 @@
     "catalog-login": {
       "status": "ok",
       "data": {
-        "namespaces": 15
+        "namespaces": 9
       }
     },
     "s3": {
@@ -28,8 +28,8 @@
     "latest-tables": {
       "status": "ok",
       "data": {
-        "rows": 5002,
-        "ids": 5002
+        "rows": 5005,
+        "ids": 5005
       }
     },
     "identifiers": {
@@ -60,11 +60,11 @@
     "incremental-read": {
       "status": "ok",
       "data": {
-        "from": "4375859011642198391",
-        "to": "4214105905739016631",
+        "from": "8640868407771882595",
+        "to": "1340447701270644777",
         "rows": 1
       }
     }
   },
-  "date": "2026-11-30"
+  "date": "2026-12-10"
 }

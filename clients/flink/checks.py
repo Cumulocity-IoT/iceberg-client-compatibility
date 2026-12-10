@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10,<3.13"
-# dependencies = ["apache-flink==2.3.0"]
+# dependencies = ["apache-flink==2.3.1"]
 # [tool.uv]
 # build-constraint-dependencies = ["setuptools<81"]  # apache-beam builds from source on macOS arm64 and needs pkg_resources
 # ///

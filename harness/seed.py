@@ -22,7 +22,7 @@ ESCAPED_FRAGMENT = "compat.Escaped"
 # The fixture again under a name without capitals, for the lowercase-tables workaround of catalogs that leave out
 # tables with mixed-case names. It differs from FRAGMENT in more than case, so that clients that fold names to
 # lowercase do not see two tables of the same name. It leaves out tooDeep, so that cdc_rejected.trash gets one row.
-LOWERCASE_FRAGMENT = "compat_lowercase"
+LOWERCASE_FRAGMENT = "compat_lowercase2"
 # Cumulocity keeps event numbers as doubles, so a literal survives only with double precision. These do, and
 # a client that reads decimal(38,9) through a double still changes them: 12345678901234567000 (posted as
 # 1.2345678901234567E19, since Cumulocity parses an integer literal as a long) becomes
@@ -31,10 +31,11 @@ DECIMALS = {"decimalValue": "1.2345678901234567E19", "fractionDecimal": "0.12345
 NESTING = 13  # objects below "nested": with the fragment, "nested" and the leaf, the path is 16 deep
 TOO_DEEP = 15  # one path deeper than the limit, so Iceflow bins it into cdc_rejected.trash
 UPDATES = 3  # quick inventory updates within one batch
-# Posted once with --baseline, before addedLater existed, so its data file lacks that column for good.
-BASELINE_RUN = "baseline-20261102T144935Z"
-# The same for the table of LOWERCASE_FRAGMENT, posted before the first run that wrote it.
-LOWERCASE_BASELINE_RUN = "baseline-lowercase-20261116T215810Z"
+# Rows written before the first fixture added addedLater, so their data files lack that column for good; the lake
+# writes every later file with all columns of its table. The lake was recreated on 2026-12-03: in the fixture table,
+# the first primer after that serves; the table of LOWERCASE_FRAGMENT got a new name and a row posted with --baseline.
+BASELINE_RUN = "run-20261207T063306Z-primer"
+LOWERCASE_BASELINE_RUN = "baseline-20261210T091754Z"
 
 
 def fixture_plan(seeded):

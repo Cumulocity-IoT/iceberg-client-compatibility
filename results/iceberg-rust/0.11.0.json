@@ -3,7 +3,7 @@
   "checks": {
     "catalog-login": {
       "data": {
-        "namespaces": 15
+        "namespaces": 9
       },
       "footnote": "iceberg-rust-tls",
       "note": "iceberg-catalog-rest builds reqwest without a TLS backend, so an https catalog needs a direct reqwest 0.12 dependency with rustls-tls (apache/iceberg-rust#2888)",
@@ -38,8 +38,8 @@
     },
     "latest-tables": {
       "data": {
-        "ids": 5002,
-        "rows": 5002
+        "ids": 5005,
+        "rows": 5005
       },
       "status": "ok"
     },
@@ -64,5 +64,5 @@
   },
   "client": "iceberg-rust",
   "version": "0.11.0",
-  "date": "2026-11-30"
+  "date": "2026-12-10"
 }
