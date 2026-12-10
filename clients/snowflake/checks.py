@@ -100,6 +100,17 @@ def latest_tables(plan):
         raise
     data = {"rows": rows, "ids": ids}
     if rows == 0:
+        # A table linked before its first equality delete stops refreshing there, and reads as empty without an error.
+        table = f'"{os.environ["SNOWFLAKE_DATABASE"]}".{name(plan["latest"])}'
+        try:
+            status = json.loads(count(f"SELECT SYSTEM$AUTO_REFRESH_STATUS('{table}')"))
+        except Exception as error:
+            return {"status": "inconclusive", "data": data,
+                    "note": f"The latest table returned no rows, and its refresh status is not readable: {message(error)}"}
+        reason = (status.get("invalidExecutionStateReason") or "").split(". ")[0]  # the rest names the metadata file
+        if re.search(r"(?i)equality.?delete", reason):
+            return {"status": "na", "data": data, "note": f"{EQUALITY_DELETES}; the table stops refreshing at its "
+                    f"first snapshot with equality delete files and reads as empty: {status.get('executionState')}, {reason}."}
         return {"status": "inconclusive", "data": data, "note": "The latest table returned no rows."}
     if rows != ids:
         return {"status": "fail", "data": data, "note": f"{rows} rows for {ids} distinct ids, so deleted rows are returned."}
