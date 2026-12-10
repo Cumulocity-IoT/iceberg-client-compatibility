@@ -26,12 +26,12 @@
       }
     },
     "latest-tables": {
-      "status": "inconclusive",
+      "status": "na",
       "data": {
         "rows": 0,
         "ids": 0
       },
-      "note": "The latest table returned no rows."
+      "note": "A catalog-linked database does not read equality delete files (\"Row-level deletes with equality delete files aren't supported\", docs.snowflake.com/en/user-guide/tables-iceberg-catalog-linked-database); the table stops refreshing at its first snapshot with equality delete files and reads as empty: GENERALIZED_PIPE_STOPPED, Equality deletes on Iceberg tables are not supported."
     },
     "identifiers": {
       "status": "ok",
