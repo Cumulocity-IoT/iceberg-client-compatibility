@@ -60,7 +60,7 @@ These services run a Spark job in your account on a data platform. The job reads
 
 | Client | Example | Version | Tested | Login | S3 | CDC tables | Latest tables | Schema evolution | Incremental read | Decimal | Timestamps | Nesting | Large values | Identifiers | Copy |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Google Cloud Managed Service for Apache Spark](https://cloud.google.com/products/managed-service-for-apache-spark) | [🔗](clients/google-spark/example.py "Example for Google Cloud Managed Service for Apache Spark") | 2.3.44+iceberg.1.9.0 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Google Cloud Managed Service for Apache Spark](https://cloud.google.com/products/managed-service-for-apache-spark) | [🔗](clients/google-spark/example.py "Example for Google Cloud Managed Service for Apache Spark") | 2.3.45+iceberg.1.9.0 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### What the columns mean
 
