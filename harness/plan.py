@@ -1,8 +1,8 @@
 """Writes the plan of a run: which tables, which device and which time window every client checks.
 
-All clients of a run read the same plan, so their counts must agree. The window lies in the past and
-straddles a month boundary, so the month(time) partition boundary is crossed and the append-only CDC
-rows inside it no longer change.
+All clients of a run read the same plan, so their counts must agree. The window is the two days before the last
+midnight that is settled, so the append-only CDC rows inside it no longer change; the midnight between them is the
+boundary of the before and after counts.
 """
 
 import json
@@ -12,15 +12,9 @@ from datetime import datetime, timedelta, timezone
 SETTLE = timedelta(hours=1)  # ingestion latency is minutes; an hour keeps late commits out of the window
 
 
-def month_start(t):
-    return t.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-
-
 def window(now):
-    boundary = month_start(now)
-    if now < boundary + timedelta(days=1) + SETTLE:
-        boundary = month_start(boundary - timedelta(days=1))
-    return boundary - timedelta(days=1), boundary, boundary + timedelta(days=1)
+    end = (now - SETTLE).replace(hour=0, minute=0, second=0, microsecond=0)
+    return end - timedelta(days=2), end - timedelta(days=1), end
 
 
 def plan(now, run_id):

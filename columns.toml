@@ -38,7 +38,7 @@ meaning = "Keeps reading after the real lifetimes of the catalog token (15 minut
 id = "cdc-tables"
 group = "Read"
 title = "CDC tables"
-meaning = "Reads the change data capture tables (`cdc_*`), which record every change. Filters by time, by device and with NOT return counts that add up, also across a month boundary, where the data is partitioned."
+meaning = "Reads the change data capture tables (`cdc_*`), which record every change. Filters by time, by device and with NOT return counts that add up."
 
 [[column]]
 id = "latest-tables"

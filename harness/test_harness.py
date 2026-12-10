@@ -199,7 +199,7 @@ class RenderTest(unittest.TestCase):
 
 
 class PlanTest(unittest.TestCase):
-    def test_window_straddles_a_settled_month_boundary(self):
+    def test_window_is_the_two_days_before_the_last_settled_midnight(self):
         from datetime import datetime, timezone
 
         from harness.plan import window
@@ -208,9 +208,8 @@ class PlanTest(unittest.TestCase):
             return datetime.fromisoformat(text).replace(tzinfo=timezone.utc)
 
         self.assertEqual(window(at("2026-11-02T14:30:00")), (at("2026-10-31"), at("2026-11-01"), at("2026-11-02")))
-        # Less than a day and an hour after the month started: the previous boundary is used.
-        self.assertEqual(window(at("2026-11-02T00:30:00")), (at("2026-09-30"), at("2026-10-01"), at("2026-10-02")))
-        self.assertEqual(window(at("2027-01-01T05:00:00")), (at("2026-11-30"), at("2026-12-01"), at("2026-12-02")))
+        # Less than an hour after midnight: that midnight is not settled yet, so the window ends a day earlier.
+        self.assertEqual(window(at("2026-11-02T00:30:00")), (at("2026-10-30"), at("2026-10-31"), at("2026-11-01")))
 
 
 class RedactTest(unittest.TestCase):

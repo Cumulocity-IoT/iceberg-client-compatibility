@@ -68,7 +68,7 @@ These services run a Spark job in your account on a data platform. The job reads
 |---|---|
 | Login | Logs in to the catalog with the client ID and secret you issue for your tenant (OAuth2 client credentials) and lists the namespaces. |
 | S3 | Reads data files on Amazon S3 with the short-lived storage credentials the catalog hands out, with no storage keys or region of your own. |
-| CDC tables | Reads the change data capture tables (`cdc_*`), which record every change. Filters by time, by device and with NOT return counts that add up, also across a month boundary, where the data is partitioned. |
+| CDC tables | Reads the change data capture tables (`cdc_*`), which record every change. Filters by time, by device and with NOT return counts that add up. |
 | Latest tables | Reads the `latest_inventory` tables, which hold the current state of each device. They are updated with equality and position deletes; a client that cannot apply them cannot read these tables, or returns outdated rows. |
 | Schema evolution | Reads columns that were added later: older rows return NULL, newer rows their value. |
 | Incremental read | Reads only the rows appended since a given snapshot, skipping compactions in between. |

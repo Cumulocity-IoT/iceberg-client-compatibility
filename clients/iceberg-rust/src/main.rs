@@ -105,7 +105,7 @@ async fn main() -> Res<()> {
                 } else if n("device") > 0 && n("before") > 0 && n("after") > 0 {
                     json!({"status": "ok", "data": counts})
                 } else {
-                    json!({"status": "inconclusive", "data": counts, "note": "no rows for the device or on one side of the month boundary"})
+                    json!({"status": "inconclusive", "data": counts, "note": "no rows for the device or on one side of the boundary"})
                 }
             }
         },

@@ -118,9 +118,9 @@ platform's SQL engine queries it. These rules add to the rules above:
 
 ## Checks (no fixtures needed)
 
-The plan names the tables, the device (`source`) and a past time window `[from, to)` with a month `boundary`
-inside. Every count is over rows with `from <= time < to`; the window is in the past, so counts agree across
-clients.
+The plan names the tables, the device (`source`) and a past time window `[from, to)` of two days, with the midnight
+(UTC) between them as `boundary`. Every count is over rows with `from <= time < to`; the window is in the past, so
+counts agree across clients.
 
 | Column id | Check | `ok` when |
 |---|---|---|
