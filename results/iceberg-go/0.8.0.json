@@ -3,7 +3,7 @@
   "checks": {
     "catalog-login": {
       "data": {
-        "namespaces": 15
+        "namespaces": 9
       },
       "status": "ok"
     },
@@ -26,8 +26,9 @@
     "incremental-read": {
       "data": {
         "added_records": "1",
+        "from": 8640868407771882595,
         "rows": 1,
-        "to": 8678458943446983753
+        "to": 1340447701270644777
       },
       "status": "ok"
     },
@@ -40,8 +41,8 @@
     },
     "latest-tables": {
       "data": {
-        "ids": 5002,
-        "rows": 5002
+        "ids": 5005,
+        "rows": 5005
       },
       "status": "ok"
     },
@@ -66,5 +67,5 @@
   },
   "client": "iceberg-go",
   "version": "0.8.0",
-  "date": "2026-11-30"
+  "date": "2026-12-10"
 }

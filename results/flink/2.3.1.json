@@ -1,0 +1,71 @@
+{
+  "client": "flink",
+  "version": "2.3.1",
+  "build": "apache-flink 2.3.1, iceberg-flink-runtime-2.3 1.12.0, iceberg-aws-bundle 1.12.0, hadoop-client 3.4.3, Java 21.0.13.1",
+  "checks": {
+    "catalog-login": {
+      "status": "ok",
+      "data": {
+        "namespaces": 9
+      }
+    },
+    "s3": {
+      "status": "ok",
+      "data": {
+        "rows": 5
+      }
+    },
+    "cdc-tables": {
+      "status": "ok",
+      "data": {
+        "total": 103680,
+        "device": 34560,
+        "not_device": 69120,
+        "before": 51840,
+        "after": 51840
+      }
+    },
+    "latest-tables": {
+      "status": "ok",
+      "data": {
+        "rows": 5005,
+        "ids": 5005
+      }
+    },
+    "identifiers": {
+      "status": "ok",
+      "data": {
+        "columns": 5
+      }
+    },
+    "decimal": {
+      "status": "ok"
+    },
+    "nesting": {
+      "status": "ok"
+    },
+    "large-values": {
+      "status": "ok",
+      "data": {
+        "chars": 16384,
+        "bytes": 32768
+      }
+    },
+    "schema-evolution": {
+      "status": "ok"
+    },
+    "incremental-read": {
+      "status": "ok",
+      "data": {
+        "start": 8640868407771882595,
+        "end": 1340447701270644777,
+        "rows": 1
+      }
+    },
+    "timestamps": {
+      "status": "ok",
+      "note": "collect() raises a PickleException on TIMESTAMP_LTZ values (FLINK-38418); to_pandas() returns the instant."
+    }
+  },
+  "date": "2026-12-10"
+}

@@ -24,35 +24,37 @@ catalog to reading tables that are updated with delete files. What each column m
 
 | Client | Example | Version | Tested | Login | S3 | CDC tables | Latest tables | Schema evolution | Incremental read | Decimal | Timestamps | Nesting | Large values | Identifiers |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Iceberg Go](https://go.iceberg.apache.org) | [🔗](clients/iceberg-go/example.go "Example for Iceberg Go") | 0.8.0 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Iceberg Go](https://go.iceberg.apache.org) | [🔗](clients/iceberg-go/example.go "Example for Iceberg Go") | 0.8.0 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 | [Iceberg Go](https://go.iceberg.apache.org) |  | 0.7.0 | 2026-11-23, not re-tested | ✅ | ✅ | ✅ | ✅ | ⚠️[^1] | ✅ | ⚠️[^1] | ⚠️[^1] | ✅ | ⚠️[^1] | ⚠️[^1] |
-| [Iceberg Java](https://iceberg.apache.org) | [🔗](clients/iceberg-java/src/main/java/Example.java "Example for Iceberg Java") | 1.12.0 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Iceberg Rust](https://rust.iceberg.apache.org) | [🔗](clients/iceberg-rust/src/example.rs "Example for Iceberg Rust") | 0.11.0 | 2026-11-30 | ⚠️[^2] | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ⚠️[^4] |
-| [PyIceberg](https://py.iceberg.apache.org) | [🔗](clients/pyiceberg/example.py "Example for PyIceberg") | 0.12.0 | 2026-11-30 | ✅ | ✅ | ✅ | ➖[^5] | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Iceberg Java](https://iceberg.apache.org) | [🔗](clients/iceberg-java/src/main/java/Example.java "Example for Iceberg Java") | 1.12.0 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Iceberg Rust](https://rust.iceberg.apache.org) | [🔗](clients/iceberg-rust/src/example.rs "Example for Iceberg Rust") | 0.11.0 | 2026-12-10 | ⚠️[^2] | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ⚠️[^4] |
+| [PyIceberg](https://py.iceberg.apache.org) | [🔗](clients/pyiceberg/example.py "Example for PyIceberg") | 0.12.0 | 2026-12-10 | ✅ | ✅ | ✅ | ➖[^5] | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### Engines
 
 | Client | Example | Version | Tested | Login | S3 | CDC tables | Latest tables | Schema evolution | Incremental read | Decimal | Timestamps | Nesting | Large values | Identifiers |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Apache DataFusion](https://datafusion.apache.org) | [🔗](clients/datafusion/src/example.rs "Example for Apache DataFusion") | 54.2.0 | 2026-11-30 | ⚠️[^2] | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Apache Doris](https://doris.apache.org) | [🔗](clients/doris/example.py "Example for Apache Doris") | 4.1.5 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Apache Flink](https://flink.apache.org) | [🔗](clients/flink/example.py "Example for Apache Flink") | 2.3.0 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌[^6] | ✅ | ✅ | ✅ |
-| [Apache Spark](https://spark.apache.org) | [🔗](clients/spark/example.py "Example for Apache Spark") | 4.1.4 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [ClickHouse](https://clickhouse.com) | [🔗](clients/clickhouse/example.py "Example for ClickHouse") | 26.11.6.4 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Daft](https://www.daft.ai) | [🔗](clients/daft/example.py "Example for Daft") | 0.7.26 | 2026-11-30 | ✅ | ✅ | ❌[^7] | ➖[^5] | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [DuckDB](https://duckdb.org) | [🔗](clients/duckdb/example.py "Example for DuckDB") | 2.0.1 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Polars](https://pola.rs) | [🔗](clients/polars/example.py "Example for Polars") | 2.2.0 | 2026-11-30 | ✅ | ✅ | ✅ | ➖[^5] | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [StarRocks](https://www.starrocks.io) | [🔗](clients/starrocks/example.py "Example for StarRocks") | 4.1.8 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Trino](https://trino.io) | [🔗](clients/trino/example.properties "Example for Trino") | 484 | 2026-11-30 | ⚠️[^8] | ⚠️[^9] | ⚠️[^9] | ✅ | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] |
+| [Apache DataFusion](https://datafusion.apache.org) | [🔗](clients/datafusion/src/example.rs "Example for Apache DataFusion") | 54.2.0 | 2026-12-10 | ⚠️[^2] | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Apache Doris](https://doris.apache.org) | [🔗](clients/doris/example.py "Example for Apache Doris") | 4.1.5 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Apache Flink](https://flink.apache.org) | [🔗](clients/flink/example.py "Example for Apache Flink") | 2.3.1 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Apache Flink](https://flink.apache.org) |  | 2.3.0 | 2026-11-30, not re-tested | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ❌[^6] | ✅ | ✅ | ✅ |
+| [Apache Spark](https://spark.apache.org) | [🔗](clients/spark/example.py "Example for Apache Spark") | 4.1.4 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [ClickHouse](https://clickhouse.com) | [🔗](clients/clickhouse/example.py "Example for ClickHouse") | 26.11.15.10 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Daft](https://www.daft.ai) | [🔗](clients/daft/example.py "Example for Daft") | 0.7.26 | 2026-12-10 | ✅ | ✅ | ❌[^7] | ➖[^5] | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [DuckDB](https://duckdb.org) | [🔗](clients/duckdb/example.py "Example for DuckDB") | 2.0.1 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Polars](https://pola.rs) | [🔗](clients/polars/example.py "Example for Polars") | 2.2.0 | 2026-12-10 | ✅ | ✅ | ✅ | ➖[^5] | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [StarRocks](https://www.starrocks.io) | [🔗](clients/starrocks/example.py "Example for StarRocks") | 4.2.0 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Trino](https://trino.io) | [🔗](clients/trino/example.properties "Example for Trino") | 484 | 2026-12-10 | ⚠️[^8] | ⚠️[^9] | ⚠️[^9] | ✅ | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] | ⚠️[^9] |
 
 ### Products
 
 | Client | Example | Version | Tested | Login | S3 | CDC tables | Latest tables | Schema evolution | Incremental read | Decimal | Timestamps | Nesting | Large values | Identifiers |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| [Amazon Athena](https://aws.amazon.com/athena/) | [🔗](clients/athena/example.py "Example for Amazon Athena") | 3 | 2026-11-30 | ✅ | ⚠️[^10] | ⚠️[^10] | ✅ | ⚠️[^10] | ➖[^3] | ⚠️[^10] | ⚠️[^10] | ⚠️[^10] | ⚠️[^10] | ❌[^10] |
-| [Amazon Redshift](https://aws.amazon.com/redshift/) | [🔗](clients/redshift/example.py "Example for Amazon Redshift") | 1.0.567997 | 2026-11-30 | ✅ | ⚠️[^10] | ⚠️[^10] | ✅ | ⚠️[^10] | ➖[^3] | ⚠️[^10] | ⚠️[^10] | ⚠️[^10] | ❌[^11] | ❌[^10] |
-| [Dremio Cloud](https://www.dremio.com) | [🔗](clients/dremio/example.py "Example for Dremio Cloud") | 27.0.0 | 2026-11-30 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
-| [Snowflake](https://www.snowflake.com) | [🔗](clients/snowflake/example.py "Example for Snowflake") | 10.42.104 | 2026-11-30 | ✅ | ✅ | ✅ | ➖[^12] | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Amazon Athena](https://aws.amazon.com/athena/) | [🔗](clients/athena/example.py "Example for Amazon Athena") | 3 | 2026-12-10 | ✅ | ⚠️[^10] | ⚠️[^10] | ✅ | ⚠️[^10] | ➖[^3] | ⚠️[^10] | ⚠️[^10] | ⚠️[^10] | ⚠️[^10] | ❌[^10] |
+| [Amazon Redshift](https://aws.amazon.com/redshift/) | [🔗](clients/redshift/example.py "Example for Amazon Redshift") | 1.0.608249 | 2026-12-10 | ✅ | ⚠️[^10] | ⚠️[^10] | ✅ | ⚠️[^10] | ➖[^3] | ⚠️[^10] | ⚠️[^10] | ⚠️[^10] | ❌[^11] | ❌[^10] |
+| [Dremio Cloud](https://www.dremio.com) | [🔗](clients/dremio/example.py "Example for Dremio Cloud") | 27.0.0 | 2026-12-10 | ✅ | ✅ | ✅ | ✅ | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Snowflake](https://www.snowflake.com) | [🔗](clients/snowflake/example.py "Example for Snowflake") | 10.44.101 | 2026-12-10 | ✅ | ✅ | ✅ | ❔[^12] | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
+| [Snowflake](https://www.snowflake.com) |  | 10.42.104 | 2026-11-30, not re-tested | ✅ | ✅ | ✅ | ➖[^13] | ✅ | ➖[^3] | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 ### Spark services that copy into your platform
 
@@ -81,16 +83,17 @@ These services run a Spark job in your account on a data platform. The job reads
 
 [^1]: Iceberg Go 0.7.0, Schema evolution, Decimal, Timestamps, Large values, Identifiers: needs the `filter-after-scan` workaround: a row filter combined with a projection that leaves out a struct column, or a list or map of structs, ahead of the filtered column is applied to the next column (pruneParquetSchema.Struct in table/internal), here giving no row; the workaround plans the files with the filter, reads them without it and filters the rows after the scan. Fixed after 0.7.0 by https://github.com/apache/iceberg-go/commit/1fe5766.
 [^2]: Iceberg Rust 0.11.0 and Apache DataFusion 54.2.0: needs the `tls` workaround: iceberg-catalog-rest, the REST catalog client of Iceberg Rust, which Apache DataFusion reads Iceberg with, builds reqwest without a TLS backend, so an https catalog needs a direct reqwest 0.12 dependency with rustls-tls (apache/iceberg-rust#2888).
-[^3]: Incremental read: each of these clients reads an Iceberg table at one snapshot only, such as with time travel, and has no read of the rows appended between two snapshots: Iceberg Rust 0.11.0 (apache/iceberg-rust#2152); Apache DataFusion 54.2.0 (built on Iceberg Rust, apache/iceberg-rust#2152); Apache Doris 4.1.5 (doris.apache.org/docs/lakehouse/catalogs/iceberg-catalog; Doris ignores @incr on an Iceberg table); ClickHouse 26.11.6.4 (clickhouse.com/docs/engines/table-engines/integrations/iceberg); Daft 0.7.26 (Eventual-Inc/Daft#4139); DuckDB 2.0.1 (duckdb/duckdb-iceberg#1355); StarRocks 4.1.8 (docs.starrocks.io/docs/data_source/catalog/iceberg/iceberg_timetravel); Amazon Athena 3 (docs.aws.amazon.com/athena/latest/ug/querying-iceberg-time-travel-and-version-travel-queries.html); Amazon Redshift 1.0.567997 (docs.aws.amazon.com/redshift/latest/dg/querying-iceberg.html); Dremio Cloud 27.0.0 (docs.dremio.com/dremio-cloud/sql/commands/SELECT); Snowflake 10.42.104 (the CHANGES query fails with error 091947).
+[^3]: Incremental read: each of these clients reads an Iceberg table at one snapshot only, such as with time travel, and has no read of the rows appended between two snapshots: Iceberg Rust 0.11.0 (apache/iceberg-rust#2152); Apache DataFusion 54.2.0 (built on Iceberg Rust, apache/iceberg-rust#2152); Apache Doris 4.1.5 (doris.apache.org/docs/lakehouse/catalogs/iceberg-catalog; Doris ignores @incr on an Iceberg table); ClickHouse 26.11.15.10 (clickhouse.com/docs/engines/table-engines/integrations/iceberg); Daft 0.7.26 (Eventual-Inc/Daft#4139); DuckDB 2.0.1 (duckdb/duckdb-iceberg#1355); StarRocks 4.2.0 (docs.starrocks.io/docs/data_source/catalog/iceberg/iceberg_timetravel); Amazon Athena 3 (docs.aws.amazon.com/athena/latest/ug/querying-iceberg-time-travel-and-version-travel-queries.html); Amazon Redshift 1.0.608249 (docs.aws.amazon.com/redshift/latest/dg/querying-iceberg.html); Dremio Cloud 27.0.0 (docs.dremio.com/dremio-cloud/sql/commands/SELECT); Snowflake 10.44.101 and 10.42.104 (the CHANGES query fails with error 091947).
 [^4]: Iceberg Rust 0.11.0, Identifiers: needs the `schema-order` workaround: Iceberg Rust relabels the selected columns by position (RecordBatchTransformer::compare_schemas) when a Parquet field name differs from its Iceberg name, as Iceberg Java writes dash-name as dash_x2Dname, so a selection in another order than the file's returns values under other columns' names; the workaround selects the columns in the table's order. A fix is sketched in https://github.com/Cumulocity-IoT/iceberg-rust-fixes/pull/1.
 [^5]: PyIceberg 0.12.0, Daft 0.7.26, and Polars 2.2.0: PyIceberg raises on equality delete files and cannot read the table (apache/iceberg-python#1210). Daft plans its Iceberg reads with PyIceberg (Eventual-Inc/Daft#2458), and Polars falls back to PyIceberg's reader for the equality delete files its own planner rejects.
 [^6]: Apache Flink 2.3.0, Timestamps: collect() raises a PickleException on TIMESTAMP_LTZ values (FLINK-38418), and to_pandas() returns 2026-11-02T10:11:12.345+05:30 for the instant 2026-11-02T10:11:12.345Z.
 [^7]: Daft 0.7.26, CDC tables: NOT (source = S) counts 0 of the 69120 rows of other devices, which matches Eventual-Inc/Daft#7657, a comparison under NOT rewritten onto the source bucket partition.
 [^8]: Trino 484, Login: needs the `s3-region` workaround: Without it the catalog does not load and the server does not start: SdkClientException: Unable to load region from any of the providers in the chain DefaultAwsRegionProviderChain.
 [^9]: Trino 484, S3, CDC tables, Schema evolution, Incremental read, Decimal, Timestamps, Nesting, Large values, Identifiers: needs the `case-insensitive-names` workaround: Without it: TABLE_NOT_FOUND: line 1:15: Table 'lake.cdc_measurement.c8y_temperature' does not exist
-[^10]: Amazon Athena 3 and Amazon Redshift 1.0.567997: AWS Glue catalog federation, through which both read the catalog, leaves out the tables whose names mix lowercase and uppercase letters, as its connection property CATALOG_CASING_FILTER takes LOWERCASE_ONLY or UPPERCASE_ONLY (docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html). The checks marked ⚠️ read the same data from tables whose names have no capitals, with the `lowercase-tables` workaround. [`aws/`](aws) describes the federation.
-[^11]: Amazon Redshift 1.0.567997, Large values: With the lowercase-tables switch: Expected 16384 chars and 32768 bytes of 'ä', got 8191 chars, 16382 bytes of ['ä']. Redshift reads an Iceberg string as varchar(16384) and truncates longer strings (docs.aws.amazon.com/redshift/latest/dg/querying-iceberg-supported-data-types.html).
-[^12]: Snowflake 10.42.104, Latest tables: A catalog-linked database does not read equality delete files ("Row-level deletes with equality delete files aren't supported", docs.snowflake.com/en/user-guide/tables-iceberg-catalog-linked-database); the query fails with ProgrammingError: 091968 (0A000): Equality deletes on Iceberg tables are not supported.
+[^10]: Amazon Athena 3 and Amazon Redshift 1.0.608249: AWS Glue catalog federation, through which both read the catalog, leaves out the tables whose names mix lowercase and uppercase letters, as its connection property CATALOG_CASING_FILTER takes LOWERCASE_ONLY or UPPERCASE_ONLY (docs.aws.amazon.com/lake-formation/latest/dg/catalog-federation.html). The checks marked ⚠️ read the same data from tables whose names have no capitals, with the `lowercase-tables` workaround. [`aws/`](aws) describes the federation.
+[^11]: Amazon Redshift 1.0.608249, Large values: With the lowercase-tables switch: Expected 16384 chars and 32768 bytes of 'ä', got 8191 chars, 16382 bytes of ['ä']. Redshift reads an Iceberg string as varchar(16384) and truncates longer strings (docs.aws.amazon.com/redshift/latest/dg/querying-iceberg-supported-data-types.html).
+[^12]: Snowflake 10.44.101, Latest tables: The latest table returned no rows.
+[^13]: Snowflake 10.42.104, Latest tables: A catalog-linked database does not read equality delete files ("Row-level deletes with equality delete files aren't supported", docs.snowflake.com/en/user-guide/tables-iceberg-catalog-linked-database); the query fails with ProgrammingError: 091968 (0A000): Equality deletes on Iceberg tables are not supported.
 <!-- END GENERATED TABLE -->
 
 ✅ works · ⚠️ works with a workaround, see the footnote · ❌ fails · ➖ not supported by the client ·
