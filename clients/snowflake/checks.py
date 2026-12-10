@@ -8,6 +8,7 @@ import json
 import os
 import re
 import sys
+import time
 from datetime import datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
@@ -240,8 +241,23 @@ def run(check, plan):
         return {"status": "fail", "note": message(error)}
 
 
+def wait_for_refresh(plan, timeout=300):
+    """The linked tables show the run's rows only after their next refresh, which can come after the harness saw the rows in the lake."""
+    e, f = plan["escaped"], plan["fixture"]
+    probes = [f"""SELECT 1 FROM {name(f['table'])} f WHERE f."runId" = '{f['run_id']}'""",
+              f"""SELECT 1 FROM {name(e)} x WHERE x."{e['column']}" = '{f['run_id']}'""",
+              f"""SELECT 1 FROM {name(f['trash'])} t WHERE t."id" = '{f['event']}'"""]
+    deadline = time.monotonic() + timeout
+    try:
+        while not all(query(sql)[0] for sql in probes) and time.monotonic() < deadline:
+            time.sleep(10)
+    except Exception:
+        pass  # the checks report the error
+
+
 def main(plan_path, out_path):
     plan = json.loads(Path(plan_path).read_text())
+    wait_for_refresh(plan)
     checks = {check_id: run(check, plan) for check_id, check in CHECKS.items()}
     version = query("SELECT CURRENT_VERSION()")[0][0][0]
     out = {"client": "snowflake", "version": version,
