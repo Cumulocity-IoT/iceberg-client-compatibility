@@ -30,7 +30,7 @@
       "data": {
         "rows": 5005,
         "ids": 5005,
-        "equality_delete_files": 62
+        "equality_delete_files": 75
       }
     },
     "identifiers": {
@@ -63,12 +63,12 @@
     "incremental-read": {
       "status": "na",
       "data": {
-        "from": "8640868407771882595",
-        "to": "1340447701270644777",
-        "rows": 13
+        "from": "859485728863952486",
+        "to": "6287415347652883612",
+        "rows": 19
       },
       "source": "doris.apache.org/docs/lakehouse/catalogs/iceberg-catalog; Doris ignores @incr on an Iceberg table",
-      "note": "Doris documents @incr incremental reads for Hudi and Paimon tables, not for Iceberg tables (doris.apache.org/docs/lakehouse/catalogs/iceberg-catalog); on an Iceberg table Doris accepts @incr and ignores it, returning all 13 rows of the table."
+      "note": "Doris documents @incr incremental reads for Hudi and Paimon tables, not for Iceberg tables (doris.apache.org/docs/lakehouse/catalogs/iceberg-catalog); on an Iceberg table Doris accepts @incr and ignores it, returning all 19 rows of the table."
     },
     "timestamps": {
       "status": "ok",
@@ -78,5 +78,5 @@
       }
     }
   },
-  "date": "2026-12-10"
+  "date": "2026-12-14"
 }

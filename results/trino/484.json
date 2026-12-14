@@ -88,13 +88,13 @@
     "incremental-read": {
       "status": "warn",
       "data": {
-        "start_snapshot": 8640868407771882595,
-        "end_snapshot": 1340447701270644777,
+        "start_snapshot": 859485728863952486,
+        "end_snapshot": 6287415347652883612,
         "rows": 1
       },
       "workaround": "case-insensitive-names",
       "note": "Without it: TABLE_NOT_FOUND: line 1:50: Table 'lake.cdc_event.\"compat_fixture$snapshots\"' does not exist"
     }
   },
-  "date": "2026-12-10"
+  "date": "2026-12-14"
 }

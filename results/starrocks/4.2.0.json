@@ -30,8 +30,8 @@
       "data": {
         "rows": 5005,
         "ids": 5005,
-        "position_delete_files": 69,
-        "equality_delete_files": 68
+        "position_delete_files": 81,
+        "equality_delete_files": 80
       }
     },
     "identifiers": {
@@ -68,5 +68,5 @@
       "source": "docs.starrocks.io/docs/data_source/catalog/iceberg/iceberg_timetravel"
     }
   },
-  "date": "2026-12-10"
+  "date": "2026-12-14"
 }

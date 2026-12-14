@@ -83,5 +83,5 @@
       "note": "Snowflake has no incremental read of an Iceberg table in a catalog-linked database; the CHANGES query fails with ProgrammingError: 091947 (0A000): CHANGES clause is not supported on external tables or Iceberg tables with an external catalog integration, saw 'compat_Fixture'."
     }
   },
-  "date": "2026-12-10"
+  "date": "2026-12-14"
 }

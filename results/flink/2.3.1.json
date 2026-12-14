@@ -57,8 +57,8 @@
     "incremental-read": {
       "status": "ok",
       "data": {
-        "start": 8640868407771882595,
-        "end": 1340447701270644777,
+        "start": 859485728863952486,
+        "end": 6287415347652883612,
         "rows": 1
       }
     },
@@ -67,5 +67,5 @@
       "note": "collect() raises a PickleException on TIMESTAMP_LTZ values (FLINK-38418); to_pandas() returns the instant."
     }
   },
-  "date": "2026-12-10"
+  "date": "2026-12-14"
 }
